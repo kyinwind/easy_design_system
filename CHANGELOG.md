@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Swift parity — Phase 8.3 (experimental)
+
+- Add typed conditions, commit-boundary-aware visibility, metadata search, custom control registry and redacted diagnostics.
+- Add explicit conflict resolution controls and preserve hidden drafts.
+- Apply Phase 8.2 formatting corrections; prior static analysis and tests passed.
+
 ### Swift parity — Phase 8.2 (experimental)
 
 - Add typed setting control descriptors and EdsSettingPageView with EDS controls, adaptive rows, reset and commit bars, and operation error feedback.

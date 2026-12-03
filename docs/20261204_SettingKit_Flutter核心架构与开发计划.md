@@ -23,3 +23,6 @@
 
 ## 8.2 实施记录
 CI #232 全部测试通过，analyze 一个 unused import，format 四个文件；本批按日志修复。新增 typed control 与 PageView，复用 EDS 控件、plain/carded、窄屏堆叠、即时/暂存提交、逐项 reset、页面级错误提示与 onError、回滚失败恢复入口。宿主提供滚动和 session 生命周期。数值类型不隐式转为 double 存储。当前文本逐次 onChanged，错误后重建文本控件；冲突解决 UI、逐行读失败、条件联动、搜索、注册表及异步仍未实现。未运行本批 CI。
+
+## 8.3 实施记录
+CI #234 analyze/test 通过，仅两个文件格式差异，本批按日志修复。实现 equals/contains/all/any/not、四种 visibility effect、同边界草稿优先、隐藏/禁用禁止直接修改但保留既有草稿；跨边界条件读取已提交值，声明拒绝未声明引用与跨存储域引用。搜索仅匹配可见行的文案，不搜索存储值；保留脏边界提交条。注册表按 ID 提供自定义控件及受控写入回调；诊断仅返回类型与 item ID，不暴露原始数据。冲突提供 keepDraft/loadLatest 按钮。当前仍无逐行读取失败容错、validator visibility snapshot、自定义注册缺失的结构化诊断、完整注册表 widget 测试及异步支持；CI 尚未验证。

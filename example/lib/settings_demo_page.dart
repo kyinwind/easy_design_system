@@ -137,6 +137,9 @@ class _SettingKitDemoState extends State<_SettingKitDemo> {
                 title: '显示名称',
                 source: EdsStoredSetting(name),
                 control: const EdsSettingTextField(),
+                visibility: EdsSettingVisibility.shownWhen(
+                  EdsSettingCondition.equals(sync, true),
+                ),
               ),
               EdsSettingItem(
                 id: 'pause',
@@ -173,5 +176,9 @@ class _SettingKitDemoState extends State<_SettingKitDemo> {
   }
 
   @override
-  Widget build(BuildContext context) => EdsSettingPageView(session: _session);
+  Widget build(BuildContext context) => EdsSettingPageView(
+        session: _session,
+        showsSearch: true,
+        showsDiagnostics: true,
+      );
 }

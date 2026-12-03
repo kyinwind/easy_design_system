@@ -83,7 +83,8 @@ class EdsSettingChoice<T extends Object> extends EdsSettingControl<T> {
       : options = List.unmodifiable(options) {
     final seen = <T>{};
     if (options.isEmpty ||
-        options.any((o) => !edsValidSettingValue(o.value) || !seen.add(o.value))) {
+        options
+            .any((o) => !edsValidSettingValue(o.value) || !seen.add(o.value))) {
       throw ArgumentError('Choice options must be nonempty and unique');
     }
   }
@@ -97,6 +98,16 @@ class EdsSettingChoice<T extends Object> extends EdsSettingControl<T> {
 /// Read-only display; the source can still be changed by host code.
 class EdsSettingDisplay<T extends Object> extends EdsSettingControl<T> {
   const EdsSettingDisplay();
+
+  @override
+  bool acceptsType(Object? value) => value is T;
+}
+
+/// Host-defined presentation identified by a registry key.
+class EdsSettingCustom<T extends Object> extends EdsSettingControl<T> {
+  const EdsSettingCustom(this.registryId);
+
+  final String registryId;
 
   @override
   bool acceptsType(Object? value) => value is T;

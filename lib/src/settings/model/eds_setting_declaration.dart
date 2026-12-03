@@ -1,3 +1,4 @@
+import 'eds_setting_condition.dart';
 import 'eds_setting_control.dart';
 import 'eds_setting_source.dart';
 import 'eds_setting_value.dart';
@@ -61,6 +62,7 @@ class EdsSettingItem<T extends Object> {
     required this.source,
     this.subtitle,
     this.control,
+    this.visibility,
     this.isDisabled = false,
     this.validator,
   });
@@ -70,6 +72,7 @@ class EdsSettingItem<T extends Object> {
   final String? subtitle;
   final EdsSettingSource<T> source;
   final EdsSettingControl<T>? control;
+  final EdsSettingVisibility? visibility;
   final bool isDisabled;
   final EdsSettingValidator? validator;
 }
@@ -149,6 +152,19 @@ class EdsSettingPage {
         }
         if (targetFor(section) != null && item.source.address.isComputed) {
           throw ArgumentError('Computed settings must be immediate');
+        }
+      }
+    }
+    for (final item in allItems) {
+      final visibility = item.visibility;
+      if (visibility == null) continue;
+      for (final address in visibility.condition.references) {
+        if (!addresses.contains(address)) {
+          throw ArgumentError('Undeclared condition address: $address');
+        }
+        final store = item.source.address.store;
+        if (store != null && address.store != null && store != address.store) {
+          throw ArgumentError('Condition crosses storage domains');
         }
       }
     }

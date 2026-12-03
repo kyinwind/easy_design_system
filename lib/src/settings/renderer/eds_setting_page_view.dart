@@ -4,6 +4,9 @@ import '../../../easy_design_system.dart';
 import '../model/eds_setting_control.dart';
 import '../model/eds_setting_declaration.dart';
 import '../session/eds_setting_session.dart';
+import '../session/eds_setting_diagnostics.dart';
+import 'eds_setting_row_registry.dart';
+import 'eds_setting_search.dart';
 
 /// Renders a caller-owned session. Does not own navigation or persistence.
 class EdsSettingPageView extends StatefulWidget {
@@ -11,10 +14,16 @@ class EdsSettingPageView extends StatefulWidget {
     super.key,
     required this.session,
     this.onError,
+    this.registry,
+    this.showsSearch = false,
+    this.showsDiagnostics = false,
   });
 
   final EdsSettingSession session;
   final ValueChanged<Object>? onError;
+  final EdsSettingRowRegistry? registry;
+  final bool showsSearch;
+  final bool showsDiagnostics;
 
   @override
   State<EdsSettingPageView> createState() => _EdsSettingPageViewState();
@@ -23,20 +32,22 @@ class EdsSettingPageView extends StatefulWidget {
 class _EdsSettingPageViewState extends State<EdsSettingPageView> {
   String? _error;
   int _revision = 0;
+  String _query = '';
+  EdsSettingConflict? _conflict;
 
   EdsSettingSession get _session => widget.session;
 
   bool get _chinese =>
       Localizations.maybeLocaleOf(context)?.languageCode == 'zh';
 
-  String _label(String english, String chinese) =>
-      _chinese ? chinese : english;
+  String _label(String english, String chinese) => _chinese ? chinese : english;
 
   @override
   void didUpdateWidget(EdsSettingPageView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.session != widget.session) {
       _error = null;
+      _conflict = null;
       _revision++;
     }
   }
@@ -44,10 +55,14 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
   void _perform(VoidCallback operation) {
     try {
       operation();
-      setState(() => _error = null);
+      setState(() {
+        _error = null;
+        _conflict = null;
+      });
     } catch (error) {
       setState(() {
         _revision++;
+        _conflict = error is EdsSettingConflict ? error : null;
         _error = switch (error) {
           EdsSettingValidationFailure() =>
             error.issues.map((issue) => issue.message).join('\n'),
@@ -69,6 +84,7 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
       builder: (context, child) {
         final page = _session.page;
         final tokens = context.edsTokens;
+        final matches = edsSearchSettingItems(_session, _query).map((i) => i.id).toSet();
         final pageTarget = const EdsCommitTarget.page();
         final hasPageCommit = page.sections.any(
           (section) => page.targetFor(section) == pageTarget,
@@ -80,6 +96,12 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
           children: [
             if (page.title != null) EdsPageTitle(page.title!),
             if (page.subtitle != null) EdsCaptionText(page.subtitle!),
+            if (widget.showsSearch)
+              EdsTextField(
+                hint: _label('Search settings', '搜索设置'),
+                prefixIcon: const Icon(Icons.search),
+                onChanged: (value) => setState(() => _query = value),
+              ),
             if (_error != null)
               Semantics(
                 liveRegion: true,
@@ -96,7 +118,15 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
                   () => _session.reload(discardDrafts: true),
                 ),
               ),
-            for (final section in page.sections) _section(section),
+            if (_conflict != null) _conflictBar(),
+            if (matches.isEmpty)
+              EdsCaptionText(_label('No matching settings', '没有匹配的设置')),
+            for (final section in page.sections)
+              if (section.items.any((item) => matches.contains(item.id)) ||
+                  (page.targetFor(section) != null &&
+                      _session.isDirtyFor(page.targetFor(section)!)))
+                _section(section, matches),
+            if (widget.showsDiagnostics) _diagnostics(),
             if (hasPageCommit) _commitBar(pageTarget),
           ],
         );
@@ -104,7 +134,7 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
     );
   }
 
-  Widget _section(EdsSettingSection section) {
+  Widget _section(EdsSettingSection section, Set<String> matches) {
     final target = _session.page.targetFor(section);
     final tokens = context.edsTokens;
     return EdsGroup(
@@ -116,7 +146,8 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: tokens.spacing.sm,
         children: [
-          for (final item in section.items) _row(item),
+          for (final item in section.items)
+            if (matches.contains(item.id)) _row(item),
           if (section.footer != null) EdsCaptionText(section.footer!),
           if (target != null && target.sectionId != null) _commitBar(target),
         ],
@@ -126,7 +157,7 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
 
   Widget _row(EdsSettingItem<Object> item) {
     final value = _session.valueFor(item.id);
-    final enabled = !item.isDisabled && !_session.needsReconciliation;
+    final enabled = _session.isEnabled(item.id) && !_session.needsReconciliation;
     final control = item.control;
     final editable = control is! EdsSettingDisplay;
     final canReset = enabled && editable && item.source.defaultValue != null;
@@ -192,6 +223,18 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
       return Text(_label('Invalid control value', '控件值类型不匹配'));
     }
     if (control is EdsSettingDisplay) return Text(value.toString());
+    if (control is EdsSettingCustom) {
+      return widget.registry?.build(
+            control.registryId,
+            context,
+            EdsSettingRowContext<Object>(
+              itemId: item.id,
+              value: value,
+              enabled: enabled,
+              onChanged: enabled ? change : null,
+            ),
+          ) ?? Text(_label('Custom control unavailable', '自定义控件未注册'));
+    }
     if (control is EdsSettingChoice) {
       final options = control.options;
       final values = options.map<Object>((option) => option.value).toList();
@@ -240,6 +283,42 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
       );
     }
     return Text(value.toString());
+  }
+
+  Widget _conflictBar() {
+    final conflict = _conflict!;
+    final item = _session.page.allItems.firstWhere(
+      (item) => item.source.address == conflict.address,
+    );
+    return Wrap(
+      spacing: context.edsTokens.spacing.xs,
+      children: [
+        for (final resolution in EdsSettingConflictResolution.values)
+          EdsButton(
+            resolution == EdsSettingConflictResolution.keepDraft
+                ? _label('Keep draft', '保留草稿')
+                : _label('Load latest', '读取最新'),
+            action: () => _perform(
+              () => _session.resolveConflict(item.id, resolution),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _diagnostics() {
+    final diagnostics = edsSettingDiagnostics(_session);
+    if (diagnostics.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(_label('Diagnostics', '诊断')),
+        for (final diagnostic in diagnostics)
+          EdsCaptionText(
+            '${diagnostic.kind.name}: ${diagnostic.itemId ?? ""}',
+          ),
+      ],
+    );
   }
 
   Widget _commitBar(EdsCommitTarget target) {

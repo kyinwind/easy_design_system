@@ -60,6 +60,7 @@ class EdsSettingSession extends ChangeNotifier {
     for (final section in page.sections) {
       for (final item in section.items) {
         _items[item.id] = item;
+        _addressIds[item.source.address] = item.id;
         _sections[item.id] = section;
         _raw[item.id] = item.source.readRaw(store);
         item.source.decode(_raw[item.id]);
@@ -74,6 +75,7 @@ class EdsSettingSession extends ChangeNotifier {
   final _sections = <String, EdsSettingSection>{};
   final _raw = <String, Object?>{};
   final _drafts = <String, Object?>{};
+  final _addressIds = <EdsSettingAddress, String>{};
   bool _busy = false;
   bool _needsReconciliation = false;
 
@@ -106,6 +108,31 @@ class EdsSettingSession extends ChangeNotifier {
 
   EdsSettingValueOrigin originFor(String id) =>
       _item(id).source.decode(_effectiveRaw(id)).origin;
+
+  Object? _conditionValue(String observer, EdsSettingAddress address) {
+    final id = _addressIds[address];
+    if (id == null) return null;
+    final target = targetFor(observer);
+    final useDraft = target != null && target == targetFor(id);
+    final raw = useDraft ? _effectiveRaw(id) : _raw[id];
+    return _item(id).source.decode(raw).value;
+  }
+
+  bool isVisible(String id) {
+    final visibility = _item(id).visibility;
+    return visibility?.visible((address) => _conditionValue(id, address)) ??
+        true;
+  }
+
+  bool isEnabled(String id) {
+    final item = _item(id);
+    return !item.isDisabled &&
+        isVisible(id) &&
+        (item.visibility?.enabled(
+              (address) => _conditionValue(id, address),
+            ) ??
+            true);
+  }
 
   bool isDirtyFor(EdsCommitTarget target) =>
       _drafts.keys.any((id) => targetFor(id) == target);
@@ -141,8 +168,7 @@ class EdsSettingSession extends ChangeNotifier {
 
   void _change(String id, Object? raw) {
     _guard();
-    final item = _item(id);
-    if (item.isDisabled) throw StateError('Setting is disabled');
+    if (!isEnabled(id)) throw StateError('Setting is disabled or hidden');
     if (edsSameSettingValue(_effectiveRaw(id), raw)) return;
     final target = targetFor(id);
     if (target == null) {

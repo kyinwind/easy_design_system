@@ -1,0 +1,50 @@
+import '../model/eds_setting_declaration.dart';
+import '../model/eds_setting_value.dart';
+import 'eds_setting_session.dart';
+
+enum EdsSettingDiagnosticKind {
+  repairedValue,
+  crossBoundaryCondition,
+  reconciliationRequired,
+}
+
+/// Redacted diagnostics: no stored values or raw backend error strings.
+class EdsSettingDiagnostic {
+  const EdsSettingDiagnostic(this.kind, {this.itemId});
+
+  final EdsSettingDiagnosticKind kind;
+  final String? itemId;
+}
+
+List<EdsSettingDiagnostic> edsSettingDiagnostics(EdsSettingSession session) {
+  final result = <EdsSettingDiagnostic>[];
+  final targets = <EdsSettingAddress, EdsCommitTarget?>{};
+  for (final item in session.page.allItems) {
+    targets[item.source.address] = session.targetFor(item.id);
+  }
+  for (final item in session.page.allItems) {
+    if (session.originFor(item.id) == EdsSettingValueOrigin.repaired) {
+      result.add(EdsSettingDiagnostic(
+        EdsSettingDiagnosticKind.repairedValue,
+        itemId: item.id,
+      ));
+    }
+    final references = item.visibility?.condition.references ?? const {};
+    final target = session.targetFor(item.id);
+    if (references.any((address) {
+      final referenced = targets[address];
+      return referenced != null && target != referenced;
+    })) {
+      result.add(EdsSettingDiagnostic(
+        EdsSettingDiagnosticKind.crossBoundaryCondition,
+        itemId: item.id,
+      ));
+    }
+  }
+  if (session.needsReconciliation) {
+    result.add(const EdsSettingDiagnostic(
+      EdsSettingDiagnosticKind.reconciliationRequired,
+    ));
+  }
+  return List.unmodifiable(result);
+}
