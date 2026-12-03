@@ -1164,3 +1164,7 @@ flutter test
 ## 10. License
 
 MIT — 见 [`LICENSE`](LICENSE)。
+
+### Command controls
+
+Use `EdsCommandGroup(children: [...])` for related actions, `EdsSplitButton<T>` with typed `EdsMenuItem<T>` alternatives, and `EdsCommandPopover` for a host-controlled anchored panel. The popover requires `isPresented`, `onChanged`, and `content`; the host updates the boolean and owns all business actions. Both menu controls use Flutter MenuAnchor. The command group wraps in narrow layouts.

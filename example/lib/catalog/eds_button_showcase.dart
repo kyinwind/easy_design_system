@@ -31,6 +31,7 @@ class EdsButtonShowcase extends StatelessWidget {
             _doneVsBadgeSection(context),
             _aliasEquivalenceSection(context),
             _newCapabilitySection(context),
+            const _CommandControlsShowcase(),
           ],
         ),
       ),
@@ -481,6 +482,62 @@ class EdsButtonShowcase extends StatelessWidget {
           ),
         ),
         action,
+      ],
+    );
+  }
+}
+
+class _CommandControlsShowcase extends StatefulWidget {
+  const _CommandControlsShowcase();
+
+  @override
+  State<_CommandControlsShowcase> createState() =>
+      _CommandControlsShowcaseState();
+}
+
+class _CommandControlsShowcaseState extends State<_CommandControlsShowcase> {
+  bool _presented = false;
+  String _status = '未操作';
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: context.edsTokens.spacing.sm,
+      children: [
+        const Text('命令组合 · Command Controls'),
+        EdsCommandGroup(
+          children: [
+            EdsButton('编辑', action: () => setState(() => _status = '编辑')),
+            EdsButton(
+              '删除',
+              role: EdsButtonRole.dangerSoft,
+              action: () => setState(() => _status = '删除'),
+            ),
+          ],
+        ),
+        EdsSplitButton<String>(
+          '导出',
+          items: const [
+            EdsMenuItem(value: 'PDF', label: 'PDF'),
+            EdsMenuItem(value: 'PNG', label: 'PNG'),
+          ],
+          action: () => setState(() => _status = '默认导出'),
+          onSelected: (value) => setState(() => _status = value),
+        ),
+        EdsCommandPopover(
+          '页面操作',
+          isPresented: _presented,
+          onChanged: (value) => setState(() => _presented = value),
+          content: EdsButton(
+            '完成',
+            action: () => setState(() {
+              _status = '完成';
+              _presented = false;
+            }),
+          ),
+        ),
+        Text(_status),
       ],
     );
   }

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Swift parity — Phase 2
+
+- Add EdsCommandGroup, EdsSplitButton and controlled EdsCommandPopover, using themed EDS buttons and Flutter MenuAnchor.
+- Add interactive Catalog examples and widget regression tests.
+
 ### Swift parity — Phase 1
 
 - Add `EdsButtonRole.dangerSoft` (soft + danger); exhaustive host switches over the role enum need a new case.

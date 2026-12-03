@@ -50,3 +50,7 @@ export 'src/widgets/eds_sidebar.dart';
 export 'src/widgets/eds_states.dart';
 export 'src/widgets/eds_text.dart';
 export 'src/widgets/eds_toggle.dart';
+
+export 'src/components/action/eds_command_group.dart';
+export 'src/components/action/eds_command_popover.dart';
+export 'src/components/action/eds_split_button.dart';
