@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Swift parity — Phase 5
+
+- Add EdsCircularProgress, EdsCircularProgressButton and shared style/state/placement APIs.
+- Add interactive Catalog examples and widget regression tests.
+- Fix long icon-button labels overflowing constrained ActionBar layouts; apply exact Phase 4 formatter diff.
+
 ### Swift parity — Phase 4
 
 - Add EdsBreadcrumbItem, EdsBreadcrumb and EdsProgressStatusBar with wrapping, semantic state and progress normalization.

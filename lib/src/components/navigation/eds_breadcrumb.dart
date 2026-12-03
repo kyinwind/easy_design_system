@@ -91,7 +91,8 @@ class EdsBreadcrumb extends StatelessWidget {
           Flexible(
             child: Text(
               item.title,
-              style: tokens.typography.edsTextStyle(role).copyWith(color: color),
+              style:
+                  tokens.typography.edsTextStyle(role).copyWith(color: color),
             ),
           ),
         ],

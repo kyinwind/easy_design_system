@@ -34,6 +34,7 @@ class EdsButtonShowcase extends StatelessWidget {
             const _CommandControlsShowcase(),
             const _ActionBarShowcase(),
             const _NavigationProgressShowcase(),
+            const _CircularProgressShowcase(),
           ],
         ),
       ),
@@ -599,7 +600,8 @@ class _NavigationProgressShowcase extends StatefulWidget {
       _NavigationProgressShowcaseState();
 }
 
-class _NavigationProgressShowcaseState extends State<_NavigationProgressShowcase> {
+class _NavigationProgressShowcaseState
+    extends State<_NavigationProgressShowcase> {
   int _current = 2;
   double _progress = 0.5;
   bool _indeterminate = false;
@@ -640,6 +642,68 @@ class _NavigationProgressShowcaseState extends State<_NavigationProgressShowcase
               value: _indeterminate,
               onChanged: (value) => setState(() => _indeterminate = value),
             ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _CircularProgressShowcase extends StatefulWidget {
+  const _CircularProgressShowcase();
+
+  @override
+  State<_CircularProgressShowcase> createState() =>
+      _CircularProgressShowcaseState();
+}
+
+class _CircularProgressShowcaseState extends State<_CircularProgressShowcase> {
+  double _progress = 0.42;
+  EdsProgressButtonState _state = EdsProgressButtonState.idle;
+  EdsProgressValuePlacement _placement = EdsProgressValuePlacement.center;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: context.edsTokens.spacing.sm,
+      children: [
+        const Text('圆环进度 · Circular Progress'),
+        Wrap(
+          spacing: context.edsTokens.spacing.lg,
+          children: [
+            EdsCircularProgress(progress: _progress),
+            EdsCircularProgressButton(
+              progress: _progress,
+              state: _state,
+              valuePlacement: _placement,
+              action: () => setState(() {
+                _state = _state == EdsProgressButtonState.running
+                    ? EdsProgressButtonState.paused
+                    : EdsProgressButtonState.running;
+              }),
+            ),
+          ],
+        ),
+        Slider(
+          value: _progress,
+          onChanged: (value) => setState(() => _progress = value),
+        ),
+        Wrap(
+          spacing: context.edsTokens.spacing.xs,
+          children: [
+            for (final state in EdsProgressButtonState.values)
+              EdsButton(state.name, action: () => setState(() => _state = state)),
+          ],
+        ),
+        Wrap(
+          spacing: context.edsTokens.spacing.xs,
+          children: [
+            for (final placement in EdsProgressValuePlacement.values)
+              EdsButton(
+                placement.name,
+                action: () => setState(() => _placement = placement),
+              ),
           ],
         ),
       ],

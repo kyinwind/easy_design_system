@@ -688,7 +688,7 @@ class EdsButton extends StatelessWidget {
       children: <Widget>[
         Icon(icon),
         SizedBox(width: tokens.spacing.xxs),
-        Text(title),
+        Flexible(child: Text(title)),
       ],
     );
   }

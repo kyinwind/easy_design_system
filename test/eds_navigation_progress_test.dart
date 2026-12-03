@@ -50,7 +50,8 @@ void main() {
     expect(count, 1);
   });
 
-  testWidgets('breadcrumb wraps nodes and supports long titles', (tester) async {
+  testWidgets('breadcrumb wraps nodes and supports long titles',
+      (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(

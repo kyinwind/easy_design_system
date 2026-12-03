@@ -1195,3 +1195,17 @@ const EdsProgressStatusBar('Exporting', fractionCompleted: 0.65);
 ```
 
 Breadcrumb nodes wrap and current nodes are never actionable. Progress is host-owned: finite fractions clamp to 0–1, while null and non-finite values display an indeterminate spinner. The status message wraps without a fixed-height restriction.
+
+### Circular progress
+
+```dart
+EdsCircularProgress(progress: 0.42);
+EdsCircularProgressButton(
+  progress: 0.42,
+  state: EdsProgressButtonState.running,
+  valuePlacement: EdsProgressValuePlacement.center,
+  action: pauseExport,
+);
+```
+
+Both widgets share EdsCircularProgressStyle. Angles use degrees; the default is -90 (12 o'clock). Progress is clamped to 0–1, non-finite progress becomes zero, and the host owns all state changes. A null action disables the center. Value text and center content are customizable.

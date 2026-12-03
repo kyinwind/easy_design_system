@@ -59,3 +59,6 @@ export 'src/components/action/eds_action_item.dart';
 export 'src/components/action/eds_action_shortcut.dart';
 export 'src/components/navigation/eds_breadcrumb.dart';
 export 'src/components/progress/eds_progress_status_bar.dart';
+export 'src/components/progress/eds_circular_progress.dart';
+export 'src/components/progress/eds_circular_progress_button.dart';
+export 'src/components/progress/eds_circular_progress_style.dart';
