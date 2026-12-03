@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../model/eds_setting_declaration.dart';
 import '../model/eds_setting_value.dart';
 import '../store/eds_setting_store.dart';
+import 'eds_setting_session_binding.dart';
 
 enum EdsSettingConflictResolution { keepDraft, loadLatest }
 
@@ -51,7 +52,8 @@ class EdsSettingChangeSet {
 
 /// Synchronous session; one notification per successful logical mutation.
 /// The caller owns and disposes it. No asynchronous or cross-process locking.
-class EdsSettingSession extends ChangeNotifier {
+class EdsSettingSession extends ChangeNotifier
+    implements EdsSettingSessionBinding {
   EdsSettingSession({
     required this.page,
     required this.store,
@@ -78,6 +80,10 @@ class EdsSettingSession extends ChangeNotifier {
   final _addressIds = <EdsSettingAddress, String>{};
   bool _busy = false;
   bool _needsReconciliation = false;
+
+  bool get isLoaded => true;
+
+  bool get isBusy => _busy;
 
   bool get needsReconciliation => _needsReconciliation;
 

@@ -32,3 +32,6 @@ CI #234 analyze/test 通过，仅两个文件格式差异，本批按日志修�
 
 ## 8.4B 实施记录
 CI #235 analyze/test 通过，#236 测试 const Map 自定义地址键编译失败；本批移除 const，应用实际 formatter diff。新增独立 EdsSettingAsyncSession：显式 reload、stored only、受控草稿、即时乐观更新及失败恢复、暂存成功后清草稿、校验、冲突解决和回滚失败保护。与 Swift 乐观排队不同，首版 busy 时拒绝并发编辑；底层协调器仍串行执行。现有 PageView 尚未适配异步 session，宿主需自行绑定及 await。异步 computed、逐行读取失败诊断、迁移/热更新/离页、UI 与真实后端验收仍待完成。未运行本批 CI。
+
+## 8.4C1 实施记录
+新增共同 SessionBinding，PageView 接入 async（显式 load、busy 禁用、await、异步冲突处理、session 替换后忽略旧结果），search/diagnostics 复用。新增宿主离页决策 stay/keep/discard/apply；多 section 逐边界提交，非页面事务，keep 依赖宿主保留 session。迁移、热更新、自动路由拦截、逐行读取失败仍未实施。CI #237 analyze 通过，format 失败，test 当时运行中，日志暂不可读取；本批待验证。

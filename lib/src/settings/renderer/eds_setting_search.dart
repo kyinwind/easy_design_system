@@ -1,10 +1,10 @@
 import '../model/eds_setting_declaration.dart';
-import '../session/eds_setting_session.dart';
+import '../session/eds_setting_session_binding.dart';
 
 /// Match visible item title, subtitle and enclosing section labels.
 /// Intentionally does not search persisted values (which may be secrets).
 List<EdsSettingItem<Object>> edsSearchSettingItems(
-  EdsSettingSession session,
+  EdsSettingSessionBinding session,
   String query,
 ) {
   final terms = query.toLowerCase().trim().split(RegExp(r'\s+'));

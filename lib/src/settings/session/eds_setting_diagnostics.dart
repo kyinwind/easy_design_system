@@ -1,6 +1,6 @@
 import '../model/eds_setting_declaration.dart';
 import '../model/eds_setting_value.dart';
-import 'eds_setting_session.dart';
+import 'eds_setting_session_binding.dart';
 
 enum EdsSettingDiagnosticKind {
   repairedValue,
@@ -16,7 +16,7 @@ class EdsSettingDiagnostic {
   final String? itemId;
 }
 
-List<EdsSettingDiagnostic> edsSettingDiagnostics(EdsSettingSession session) {
+List<EdsSettingDiagnostic> edsSettingDiagnostics(EdsSettingSessionBinding session) {
   final result = <EdsSettingDiagnostic>[];
   final targets = <EdsSettingAddress, EdsCommitTarget?>{};
   for (final item in session.page.allItems) {

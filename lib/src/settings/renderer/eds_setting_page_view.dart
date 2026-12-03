@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../easy_design_system.dart';
 import '../model/eds_setting_control.dart';
 import '../model/eds_setting_declaration.dart';
 import '../session/eds_setting_session.dart';
+import '../session/eds_setting_session_binding.dart';
+import '../store/eds_setting_async_transaction.dart';
 import '../session/eds_setting_diagnostics.dart';
 import 'eds_setting_row_registry.dart';
 import 'eds_setting_search.dart';
@@ -19,7 +23,7 @@ class EdsSettingPageView extends StatefulWidget {
     this.showsDiagnostics = false,
   });
 
-  final EdsSettingSession session;
+  final EdsSettingSessionBinding session;
   final ValueChanged<Object>? onError;
   final EdsSettingRowRegistry? registry;
   final bool showsSearch;
@@ -33,9 +37,10 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
   String? _error;
   int _revision = 0;
   String _query = '';
-  EdsSettingConflict? _conflict;
+  Object? _conflict;
+  bool _operationPending = false;
 
-  EdsSettingSession get _session => widget.session;
+  EdsSettingSessionBinding get _session => widget.session;
 
   bool get _chinese =>
       Localizations.maybeLocaleOf(context)?.languageCode == 'zh';
@@ -48,32 +53,45 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
     if (oldWidget.session != widget.session) {
       _error = null;
       _conflict = null;
+      _operationPending = false;
       _revision++;
     }
   }
 
-  void _perform(VoidCallback operation) {
+  Future<void> _perform(FutureOr<void> Function() operation) async {
+    if (_operationPending || _session.isBusy) return;
+    final session = _session;
+    _operationPending = true;
     try {
-      operation();
+      await operation();
+      if (!mounted || !identical(session, _session)) return;
       setState(() {
         _error = null;
         _conflict = null;
       });
     } catch (error) {
+      if (!mounted || !identical(session, _session)) return;
       setState(() {
         _revision++;
-        _conflict = error is EdsSettingConflict ? error : null;
+        _conflict = error is EdsSettingConflict ||
+                error is EdsAsyncTransactionConflict
+            ? error
+            : null;
         _error = switch (error) {
           EdsSettingValidationFailure() =>
             error.issues.map((issue) => issue.message).join('\n'),
-          EdsSettingConflict() =>
+          EdsSettingConflict() || EdsAsyncTransactionConflict() =>
             _label('Settings changed externally.', '设置已被外部修改。'),
-          EdsSettingApplyFailure() =>
+          EdsSettingApplyFailure() || EdsAsyncTransactionFailure() =>
             _label('Could not save settings.', '无法保存设置。'),
           _ => _label('Settings operation failed.', '设置操作失败。'),
         };
       });
       widget.onError?.call(error);
+    } finally {
+      if (mounted && identical(session, _session)) {
+        setState(() => _operationPending = false);
+      }
     }
   }
 
@@ -84,8 +102,9 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
       builder: (context, child) {
         final page = _session.page;
         final tokens = context.edsTokens;
-        final matches =
-            edsSearchSettingItems(_session, _query).map((i) => i.id).toSet();
+        final matches = _session.isLoaded
+            ? edsSearchSettingItems(_session, _query).map((i) => i.id).toSet()
+            : <String>{};
         final pageTarget = const EdsCommitTarget.page();
         final hasPageCommit = page.sections.any(
           (section) => page.targetFor(section) == pageTarget,
@@ -97,7 +116,17 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
           children: [
             if (page.title != null) EdsPageTitle(page.title!),
             if (page.subtitle != null) EdsCaptionText(page.subtitle!),
-            if (widget.showsSearch)
+            if (!_session.isLoaded && !_session.isBusy)
+              EdsButton(
+                _label('Load settings', '加载设置'),
+                action: () => _perform(() => _session.reload()),
+              ),
+            if (_session.isBusy)
+              EdsProgressStatusBar(
+                _label('Working', '正在处理'),
+                fractionCompleted: null,
+              ),
+            if (widget.showsSearch && _session.isLoaded)
               EdsTextField(
                 hint: _label('Search settings', '搜索设置'),
                 prefixIcon: const Icon(Icons.search),
@@ -111,7 +140,7 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
                   style: TextStyle(color: context.edsScheme.dangerForeground),
                 ),
               ),
-            if (_session.needsReconciliation)
+            if (_session.needsReconciliation && !_session.isBusy)
               EdsButton(
                 _label('Reload and discard drafts', '重新读取并丢弃草稿'),
                 role: EdsButtonRole.dangerSoft,
@@ -119,16 +148,16 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
                   () => _session.reload(discardDrafts: true),
                 ),
               ),
-            if (_conflict != null) _conflictBar(),
-            if (matches.isEmpty)
+            if (_conflict != null && !_session.isBusy) _conflictBar(),
+            if (_session.isLoaded && matches.isEmpty)
               EdsCaptionText(_label('No matching settings', '没有匹配的设置')),
             for (final section in page.sections)
               if (section.items.any((item) => matches.contains(item.id)) ||
                   (page.targetFor(section) != null &&
                       _session.isDirtyFor(page.targetFor(section)!)))
                 _section(section, matches),
-            if (widget.showsDiagnostics) _diagnostics(),
-            if (hasPageCommit) _commitBar(pageTarget),
+            if (widget.showsDiagnostics && _session.isLoaded) _diagnostics(),
+            if (hasPageCommit && _session.isLoaded) _commitBar(pageTarget),
           ],
         );
       },
@@ -159,7 +188,9 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
   Widget _row(EdsSettingItem<Object> item) {
     final value = _session.valueFor(item.id);
     final enabled =
-        _session.isEnabled(item.id) && !_session.needsReconciliation;
+        _session.isEnabled(item.id) &&
+        !_session.needsReconciliation &&
+        !_session.isBusy;
     final control = item.control;
     final editable = control is! EdsSettingDisplay;
     final canReset = enabled && editable && item.source.defaultValue != null;
@@ -290,8 +321,11 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
 
   Widget _conflictBar() {
     final conflict = _conflict!;
+    final address = conflict is EdsSettingConflict
+        ? conflict.address
+        : (conflict as EdsAsyncTransactionConflict).address;
     final item = _session.page.allItems.firstWhere(
-      (item) => item.source.address == conflict.address,
+      (item) => item.source.address == address,
     );
     return Wrap(
       spacing: context.edsTokens.spacing.xs,
@@ -326,7 +360,7 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
 
   Widget _commitBar(EdsCommitTarget target) {
     final dirty = _session.isDirtyFor(target);
-    final enabled = dirty && !_session.needsReconciliation;
+    final enabled = dirty && !_session.needsReconciliation && !_session.isBusy;
     return EdsActionBar([
       EdsActionItem(
         kind: EdsActionKind.cancel,
@@ -338,7 +372,9 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
         kind: EdsActionKind.save,
         title: _label('Apply', '应用'),
         enabled: enabled,
-        action: () => _perform(() => _session.apply(target)),
+        action: () => _perform(() async {
+          await _session.apply(target);
+        }),
       ),
     ]);
   }

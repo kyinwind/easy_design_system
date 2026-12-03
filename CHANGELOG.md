@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Swift parity — Phase 8.4C1 (experimental)
+
+- Share the setting page renderer across sync and async sessions; await operations, expose loading/busy states and async conflict resolution.
+- Add host-driven leave decisions and widget regression coverage.
+
 ### Swift parity — Phase 8.4B (experimental)
 
 - Add independent async session with explicit loading, optimistic immediate updates, staged commits, validation, and conflict resolution.

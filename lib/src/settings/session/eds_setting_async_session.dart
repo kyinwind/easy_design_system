@@ -6,11 +6,13 @@ import '../store/eds_setting_async_store.dart';
 import '../store/eds_setting_async_transaction.dart';
 import '../store/eds_setting_store.dart';
 import 'eds_setting_session.dart';
+import 'eds_setting_session_binding.dart';
 
 /// Async counterpart to the synchronous session. Only stored sources are
 /// supported. Explicit load precedes editing; one operation may be in flight.
 /// Immediate changes are optimistic; staged commits publish after success.
-class EdsSettingAsyncSession extends ChangeNotifier {
+class EdsSettingAsyncSession extends ChangeNotifier
+    implements EdsSettingSessionBinding {
   EdsSettingAsyncSession({
     required this.page,
     required this.store,
@@ -69,6 +71,16 @@ class EdsSettingAsyncSession extends ChangeNotifier {
   Object valueFor(String id) {
     if (!_loaded) throw StateError('Session not loaded');
     return _item(id).source.decode(_effective(id)).value;
+  }
+
+  EdsCommitTarget? targetFor(String id) {
+    _item(id);
+    return _targets[id];
+  }
+
+  EdsSettingValueOrigin originFor(String id) {
+    if (!_loaded) throw StateError('Session not loaded');
+    return _item(id).source.decode(_effective(id)).origin;
   }
 
   bool isDirtyFor(EdsCommitTarget target) =>
@@ -169,9 +181,8 @@ class EdsSettingAsyncSession extends ChangeNotifier {
   void _validate(Map<String, Object?> proposed) {
     final values = <EdsSettingAddress, Object>{};
     for (final item in _items.values) {
-      final raw = proposed.containsKey(item.id)
-          ? proposed[item.id]
-          : _raw[item.id];
+      final raw =
+          proposed.containsKey(item.id) ? proposed[item.id] : _raw[item.id];
       values[item.source.address] = item.source.decode(raw).value;
     }
     final reading = EdsSettingDraftReading(values);
@@ -247,8 +258,7 @@ class EdsSettingAsyncSession extends ChangeNotifier {
       item.source.decode(latest);
       _raw[id] = latest;
       if (resolution == EdsSettingConflictResolution.loadLatest ||
-          (_drafts.containsKey(id) &&
-              edsSameSettingValue(_drafts[id], latest))) {
+          (_drafts.containsKey(id) && edsSameSettingValue(_drafts[id], latest))) {
         _drafts.remove(id);
       }
     } finally {
