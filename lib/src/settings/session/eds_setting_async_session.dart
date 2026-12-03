@@ -7,6 +7,7 @@ import '../store/eds_setting_async_transaction.dart';
 import '../store/eds_setting_store.dart';
 import 'eds_setting_session.dart';
 import 'eds_setting_session_binding.dart';
+import 'eds_setting_page_update.dart';
 
 /// Async counterpart to the synchronous session. Only stored sources are
 /// supported. Explicit load precedes editing; one operation may be in flight.
@@ -14,10 +15,11 @@ import 'eds_setting_session_binding.dart';
 class EdsSettingAsyncSession extends ChangeNotifier
     implements EdsSettingSessionBinding {
   EdsSettingAsyncSession({
-    required this.page,
+    required EdsSettingPage page,
     required this.store,
     this.onCommitted,
-  }) : _transaction = EdsSettingAsyncTransaction(store) {
+  })  : _page = page,
+        _transaction = EdsSettingAsyncTransaction(store) {
     for (final section in page.sections) {
       for (final item in section.items) {
         if (item.source.address.isComputed) {
@@ -29,7 +31,9 @@ class EdsSettingAsyncSession extends ChangeNotifier
     }
   }
 
-  final EdsSettingPage page;
+  EdsSettingPage _page;
+
+  EdsSettingPage get page => _page;
   final EdsSettingAsyncStore store;
   final ValueChanged<EdsSettingChangeSet>? onCommitted;
   EdsSettingAsyncTransaction _transaction;
@@ -245,6 +249,47 @@ class EdsSettingAsyncSession extends ChangeNotifier
     return result;
   }
 
+  /// Atomically replaces the in-memory declaration after new reads succeed.
+  Future<void> updatePage(
+    EdsSettingPage next, {
+    EdsSettingPageUpdatePolicy policy = EdsSettingPageUpdatePolicy.displayOnly,
+  }) async {
+    _guard();
+    final plan = EdsSettingPageUpdatePlan(
+      previous: page,
+      next: next,
+      dirtyIds: dirtyItemIds,
+      policy: policy,
+    );
+    _busy = true;
+    _publish();
+    try {
+      final items = <String, EdsSettingItem<Object>>{};
+      final targets = <String, EdsCommitTarget?>{};
+      final raw = <String, Object?>{};
+      for (final section in next.sections) {
+        for (final item in section.items) {
+          if (item.source.address.isComputed) {
+            throw ArgumentError('Async session requires stored sources');
+          }
+          items[item.id] = item;
+          targets[item.id] = next.targetFor(section);
+          raw[item.id] = plan.preserved.contains(item.id)
+              ? _raw[item.id]
+              : await store.readRaw(item.source.address);
+          item.source.decode(raw[item.id]);
+        }
+      }
+      _page = next;
+      _items..clear()..addAll(items);
+      _targets..clear()..addAll(targets);
+      _raw..clear()..addAll(raw);
+    } finally {
+      _busy = false;
+      _publish();
+    }
+  }
+
   Future<void> resolveConflict(
     String id,
     EdsSettingConflictResolution resolution,
@@ -258,7 +303,8 @@ class EdsSettingAsyncSession extends ChangeNotifier
       item.source.decode(latest);
       _raw[id] = latest;
       if (resolution == EdsSettingConflictResolution.loadLatest ||
-          (_drafts.containsKey(id) && edsSameSettingValue(_drafts[id], latest))) {
+          (_drafts.containsKey(id) &&
+              edsSameSettingValue(_drafts[id], latest))) {
         _drafts.remove(id);
       }
     } finally {

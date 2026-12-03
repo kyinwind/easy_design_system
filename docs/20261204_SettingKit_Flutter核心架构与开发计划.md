@@ -35,3 +35,6 @@ CI #235 analyze/test 通过，#236 测试 const Map 自定义地址键编译失�
 
 ## 8.4C1 实施记录
 新增共同 SessionBinding，PageView 接入 async（显式 load、busy 禁用、await、异步冲突处理、session 替换后忽略旧结果），search/diagnostics 复用。新增宿主离页决策 stay/keep/discard/apply；多 section 逐边界提交，非页面事务，keep 依赖宿主保留 session。迁移、热更新、自动路由拦截、逐行读取失败仍未实施。CI #237 analyze 通过，format 失败，test 当时运行中，日志暂不可读取；本批待验证。
+
+## 8.4C2 实施记录
+CI #238 analyze/test 全通过，四个文件 format 差异按日志修复。Page 增加 schemaVersion；独立迁移 runner 由宿主在 session 初始化前调用，要求 atomic batch 后端、连续版本链、地址白名单、数据和版本标记同批提交；拒绝降级、非原子后端，避免崩溃后半迁移。同步/异步 updatePage 支持 displayOnly 和 structural，保持同 page ID/schema，兼容行保留镜像和草稿；拒绝脏行删除或变更源/提交边界，computed 需同源对象，新增行读完才替换声明。与 Swift 不完全同构，未实现迁移自动触发、非原子迁移、逐行读取错误恢复、运行中声明更新及动作状态迁移；CI 待验证。

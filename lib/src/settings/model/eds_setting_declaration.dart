@@ -105,6 +105,7 @@ class EdsSettingPage {
     this.subtitle,
     this.commit = EdsCommitPolicy.immediate,
     this.validator,
+    this.schemaVersion = 1,
   }) : sections = List.unmodifiable(sections) {
     _validate();
   }
@@ -115,6 +116,7 @@ class EdsSettingPage {
   final List<EdsSettingSection> sections;
   final EdsCommitPolicy commit;
   final EdsSettingValidator? validator;
+  final int schemaVersion;
 
   Iterable<EdsSettingItem<Object>> get allItems =>
       sections.expand((section) => section.items);
@@ -133,6 +135,7 @@ class EdsSettingPage {
     final addresses = <EdsSettingAddress>{};
     final policies = <EdsCommitPolicy>{};
     if (id.trim().isEmpty) throw ArgumentError('Empty page ID');
+    if (schemaVersion < 1) throw ArgumentError('Invalid schema version');
     for (final section in sections) {
       if (section.id.trim().isEmpty || !sectionIds.add(section.id)) {
         throw ArgumentError('Invalid or duplicate section ID');

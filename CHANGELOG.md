@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Swift parity — Phase 8.4C2 (experimental)
+
+- Add schema version metadata and explicit atomic migration runner with contiguous transformations.
+- Add sync/async declaration replacement with display-only and structural policies and dirty-row protection.
+- Add migration/update tests and apply CI #238 formatter diff.
+
 ### Swift parity — Phase 8.4C1 (experimental)
 
 - Share the setting page renderer across sync and async sessions; await operations, expose loading/busy states and async conflict resolution.

@@ -88,7 +88,8 @@ void main() {
     expect(commits.length, 1);
   });
 
-  test('stale async baseline preserves draft for explicit resolution', () async {
+  test('stale async baseline preserves draft for explicit resolution',
+      () async {
     final store = EdsInMemoryStore();
     final session = EdsSettingAsyncSession(
       page: page(EdsCommitPolicy.stagedPage),

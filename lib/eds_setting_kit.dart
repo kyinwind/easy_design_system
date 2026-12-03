@@ -19,3 +19,5 @@ export 'src/settings/renderer/eds_setting_action_view.dart';
 export 'src/settings/session/eds_setting_async_session.dart';
 export 'src/settings/session/eds_setting_session_binding.dart';
 export 'src/settings/session/eds_setting_leave_guard.dart';
+export 'src/settings/store/eds_setting_migration.dart';
+export 'src/settings/session/eds_setting_page_update.dart';

@@ -16,7 +16,8 @@ class EdsSettingDiagnostic {
   final String? itemId;
 }
 
-List<EdsSettingDiagnostic> edsSettingDiagnostics(EdsSettingSessionBinding session) {
+List<EdsSettingDiagnostic> edsSettingDiagnostics(
+    EdsSettingSessionBinding session) {
   final result = <EdsSettingDiagnostic>[];
   final targets = <EdsSettingAddress, EdsCommitTarget?>{};
   for (final item in session.page.allItems) {

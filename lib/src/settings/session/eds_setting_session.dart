@@ -4,6 +4,7 @@ import '../model/eds_setting_declaration.dart';
 import '../model/eds_setting_value.dart';
 import '../store/eds_setting_store.dart';
 import 'eds_setting_session_binding.dart';
+import 'eds_setting_page_update.dart';
 
 enum EdsSettingConflictResolution { keepDraft, loadLatest }
 
@@ -55,10 +56,10 @@ class EdsSettingChangeSet {
 class EdsSettingSession extends ChangeNotifier
     implements EdsSettingSessionBinding {
   EdsSettingSession({
-    required this.page,
+    required EdsSettingPage page,
     required this.store,
     this.onCommitted,
-  }) {
+  }) : _page = page {
     for (final section in page.sections) {
       for (final item in section.items) {
         _items[item.id] = item;
@@ -70,7 +71,9 @@ class EdsSettingSession extends ChangeNotifier
     }
   }
 
-  final EdsSettingPage page;
+  EdsSettingPage _page;
+
+  EdsSettingPage get page => _page;
   final EdsSettingStore store;
   final ValueChanged<EdsSettingChangeSet>? onCommitted;
   final _items = <String, EdsSettingItem<Object>>{};
@@ -306,6 +309,41 @@ class EdsSettingSession extends ChangeNotifier
       if (_needsReconciliation) notifyListeners();
       throw EdsSettingApplyFailure(error, failed);
     }
+  }
+
+  /// Replaces declaration without writing storage or discarding dirty values.
+  void updatePage(
+    EdsSettingPage next, {
+    EdsSettingPageUpdatePolicy policy = EdsSettingPageUpdatePolicy.displayOnly,
+  }) {
+    _guard();
+    final plan = EdsSettingPageUpdatePlan(
+      previous: page,
+      next: next,
+      dirtyIds: dirtyItemIds,
+      policy: policy,
+    );
+    final items = <String, EdsSettingItem<Object>>{};
+    final sections = <String, EdsSettingSection>{};
+    final addresses = <EdsSettingAddress, String>{};
+    final raw = <String, Object?>{};
+    for (final section in next.sections) {
+      for (final item in section.items) {
+        items[item.id] = item;
+        sections[item.id] = section;
+        addresses[item.source.address] = item.id;
+        raw[item.id] = plan.preserved.contains(item.id)
+            ? _raw[item.id]
+            : item.source.readRaw(store);
+        item.source.decode(raw[item.id]);
+      }
+    }
+    _page = next;
+    _items..clear()..addAll(items);
+    _sections..clear()..addAll(sections);
+    _addressIds..clear()..addAll(addresses);
+    _raw..clear()..addAll(raw);
+    notifyListeners();
   }
 
   /// Explicitly resolve an externally changed baseline.

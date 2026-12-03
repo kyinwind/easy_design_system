@@ -73,16 +73,18 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
       if (!mounted || !identical(session, _session)) return;
       setState(() {
         _revision++;
-        _conflict = error is EdsSettingConflict ||
-                error is EdsAsyncTransactionConflict
-            ? error
-            : null;
+        _conflict =
+            error is EdsSettingConflict || error is EdsAsyncTransactionConflict
+                ? error
+                : null;
         _error = switch (error) {
           EdsSettingValidationFailure() =>
             error.issues.map((issue) => issue.message).join('\n'),
-          EdsSettingConflict() || EdsAsyncTransactionConflict() =>
+          EdsSettingConflict() ||
+          EdsAsyncTransactionConflict() =>
             _label('Settings changed externally.', '设置已被外部修改。'),
-          EdsSettingApplyFailure() || EdsAsyncTransactionFailure() =>
+          EdsSettingApplyFailure() ||
+          EdsAsyncTransactionFailure() =>
             _label('Could not save settings.', '无法保存设置。'),
           _ => _label('Settings operation failed.', '设置操作失败。'),
         };
@@ -187,8 +189,7 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
 
   Widget _row(EdsSettingItem<Object> item) {
     final value = _session.valueFor(item.id);
-    final enabled =
-        _session.isEnabled(item.id) &&
+    final enabled = _session.isEnabled(item.id) &&
         !_session.needsReconciliation &&
         !_session.isBusy;
     final control = item.control;
