@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import '../../theme/eds_theme_scope.dart';
 import '../../widgets/eds_button.dart';
 
+const _defaultAppearance = EdsButtonAppearance(
+  emphasis: EdsButtonEmphasis.soft,
+);
+
 /// Controlled, anchored surface for a named group of commands.
 ///
 /// The host owns [isPresented] and must update it in [onChanged].
@@ -16,9 +20,7 @@ class EdsCommandPopover extends StatefulWidget {
     required this.content,
     this.icon,
     this.enabled = true,
-    this.appearance = const EdsButtonAppearance(
-      emphasis: EdsButtonEmphasis.soft,
-    ),
+    this.appearance = _defaultAppearance,
   });
 
   final String title;

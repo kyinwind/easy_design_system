@@ -50,10 +50,9 @@ class _EdsSplitButtonState<T> extends State<EdsSplitButton<T>> {
   Widget build(BuildContext context) {
     final tokens = context.edsTokens;
     final scheme = context.edsScheme;
-    final menuEnabled =
-        !widget.isMenuDisabled &&
-        widget.onSelected != null &&
-        widget.items.isNotEmpty;
+    final hasItems = widget.items.isNotEmpty;
+    final hasCallback = widget.onSelected != null;
+    final menuEnabled = !widget.isMenuDisabled && hasCallback && hasItems;
     return EdsCommandGroup(
       spacing: 1,
       children: [

@@ -15,7 +15,14 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: dart format --set-exit-if-changed .
-      # Keep errors and warnings fatal; newer SDKs report legacy Material imports as info.
+        id: dependencies
+      - name: Check Dart formatting
+        run: |
+          dart format .
+          git diff --exit-code -- '*.dart'
+      # Collect all diagnostics even if formatting fails. Each check stays fatal.
+      # Newer SDKs report legacy Material imports as info.
       - run: flutter analyze --no-fatal-infos
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
       - run: flutter test
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
