@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Swift parity — Phase 8.4A (experimental)
+
+- Add async action lifecycle controller, confirmation/progress UI, async store protocol and serialized transaction coordinator.
+- Async store integration into the settings session, migrations and hot updates remain pending.
+
 ### Swift parity — Phase 8.3 (experimental)
 
 - Add typed conditions, commit-boundary-aware visibility, metadata search, custom control registry and redacted diagnostics.

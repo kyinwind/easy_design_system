@@ -26,3 +26,6 @@ CI #232 全部测试通过，analyze 一个 unused import，format 四个文件�
 
 ## 8.3 实施记录
 CI #234 analyze/test 通过，仅两个文件格式差异，本批按日志修复。实现 equals/contains/all/any/not、四种 visibility effect、同边界草稿优先、隐藏/禁用禁止直接修改但保留既有草稿；跨边界条件读取已提交值，声明拒绝未声明引用与跨存储域引用。搜索仅匹配可见行的文案，不搜索存储值；保留脏边界提交条。注册表按 ID 提供自定义控件及受控写入回调；诊断仅返回类型与 item ID，不暴露原始数据。冲突提供 keepDraft/loadLatest 按钮。当前仍无逐行读取失败容错、validator visibility snapshot、自定义注册缺失的结构化诊断、完整注册表 widget 测试及异步支持；CI 尚未验证。
+
+## 8.4A 实施记录
+新增独立异步动作控制器与 action view（prepare/confirm/run/progress/cooperative cancel），独立异步 store 协议、同步 store adapter、串行 transaction coordinator（基线检查、原子批量或逐项补偿、回滚失败锁定）。不声称已接入同步 Session；无跨进程锁、取消不撤销已执行副作用。动作行暂为独立 Widget，后续整合无值源声明。异步 Session、迁移、热更新、离页策略、回滚与 UI 测试仍待补充。CI #235 analyze 通过，format 失败，测试当时运行中且日志不可读取，本批未猜测修改格式。

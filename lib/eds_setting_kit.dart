@@ -12,3 +12,7 @@ export 'src/settings/model/eds_setting_condition.dart';
 export 'src/settings/renderer/eds_setting_row_registry.dart';
 export 'src/settings/renderer/eds_setting_search.dart';
 export 'src/settings/session/eds_setting_diagnostics.dart';
+export 'src/settings/session/eds_setting_action.dart';
+export 'src/settings/store/eds_setting_async_store.dart';
+export 'src/settings/store/eds_setting_async_transaction.dart';
+export 'src/settings/renderer/eds_setting_action_view.dart';
