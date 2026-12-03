@@ -115,9 +115,8 @@ class _EdsCommandPopoverState extends State<EdsCommandPopover> {
         tone: widget.appearance.tone,
         size: widget.appearance.size,
         focusNode: _anchorFocus,
-        action: widget.enabled
-            ? () => widget.onChanged(!widget.isPresented)
-            : null,
+        action:
+            widget.enabled ? () => widget.onChanged(!widget.isPresented) : null,
       ),
     );
   }

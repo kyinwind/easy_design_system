@@ -1168,3 +1168,18 @@ MIT — 见 [`LICENSE`](LICENSE)。
 ### Command controls
 
 Use `EdsCommandGroup(children: [...])` for related actions, `EdsSplitButton<T>` with typed `EdsMenuItem<T>` alternatives, and `EdsCommandPopover` for a host-controlled anchored panel. The popover requires `isPresented`, `onChanged`, and `content`; the host updates the boolean and owns all business actions. Both menu controls use Flutter MenuAnchor. The command group wraps in narrow layouts.
+
+### Action bar
+
+```dart
+EdsActionBar([
+  EdsActionItem(
+    kind: EdsActionKind.save,
+    id: 'save',
+    shortcut: EdsActionShortcut.commandS,
+    action: save,
+  ),
+]);
+```
+
+Semantic actions provide localized titles, icons and roles; custom items can override emphasis, tone and size. Automatic layout uses a synchronous label measurement and switches to a plain-button command group when needed. Horizontal layout scrolls if necessary; wrapping and compact layouts are also available. Shortcuts work when focus is within the bar, not globally in the host editor. Explicit IDs are recommended for reorderable items; duplicate shortcuts use the first enabled command.

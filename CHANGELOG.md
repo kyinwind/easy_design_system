@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Swift parity — Phase 3
+
+- Add EdsActionBar, EdsActionItem and EdsActionShortcut with semantic defaults, adaptive layout and focus-scoped keyboard shortcuts.
+- Add Catalog layout examples and regression tests.
+- Apply the exact remaining Phase 2 formatting diff reported by CI #226.
+
 ### Swift parity — Phase 2
 
 - Add EdsCommandGroup, EdsSplitButton and controlled EdsCommandPopover, using themed EDS buttons and Flutter MenuAnchor.

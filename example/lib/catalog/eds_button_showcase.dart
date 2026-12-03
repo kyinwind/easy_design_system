@@ -32,6 +32,7 @@ class EdsButtonShowcase extends StatelessWidget {
             _aliasEquivalenceSection(context),
             _newCapabilitySection(context),
             const _CommandControlsShowcase(),
+            const _ActionBarShowcase(),
           ],
         ),
       ),
@@ -537,6 +538,52 @@ class _CommandControlsShowcaseState extends State<_CommandControlsShowcase> {
             }),
           ),
         ),
+        Text(_status),
+      ],
+    );
+  }
+}
+
+class _ActionBarShowcase extends StatefulWidget {
+  const _ActionBarShowcase();
+
+  @override
+  State<_ActionBarShowcase> createState() => _ActionBarShowcaseState();
+}
+
+class _ActionBarShowcaseState extends State<_ActionBarShowcase> {
+  String _status = '未操作';
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      EdsActionItem(
+        kind: EdsActionKind.add,
+        title: '新增',
+        shortcut: EdsActionShortcut.commandN,
+        action: () => setState(() => _status = '新增'),
+      ),
+      EdsActionItem(
+        kind: EdsActionKind.delete,
+        title: '删除',
+        action: () => setState(() => _status = '删除'),
+      ),
+      EdsActionItem(
+        kind: EdsActionKind.save,
+        title: '保存',
+        shortcut: EdsActionShortcut.commandS,
+        action: () => setState(() => _status = '保存'),
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: context.edsTokens.spacing.sm,
+      children: [
+        const Text('命令编排 · ActionBar'),
+        for (final layout in EdsActionBarLayoutStyle.values) ...[
+          Text(layout.name),
+          EdsActionBar(items, layoutStyle: layout),
+        ],
         Text(_status),
       ],
     );

@@ -54,3 +54,6 @@ export 'src/widgets/eds_toggle.dart';
 export 'src/components/action/eds_command_group.dart';
 export 'src/components/action/eds_command_popover.dart';
 export 'src/components/action/eds_split_button.dart';
+export 'src/components/action/eds_action_bar.dart';
+export 'src/components/action/eds_action_item.dart';
+export 'src/components/action/eds_action_shortcut.dart';
