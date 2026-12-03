@@ -66,3 +66,6 @@ export 'src/components/input/eds_value_scale.dart';
 export 'src/components/input/eds_value_picker_style.dart';
 export 'src/components/input/eds_value_picker.dart';
 export 'src/components/input/eds_duration_picker.dart';
+export 'src/components/text/eds_font_scale.dart';
+export 'src/components/text/eds_font_zoom_controller.dart';
+export 'src/components/text/eds_text_editor.dart';

@@ -327,7 +327,12 @@ class _EdsValuePickerState extends State<EdsValuePicker> {
     if (config.fadesEdges) {
       result = ShaderMask(
         shaderCallback: (bounds) => const LinearGradient(
-          colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
+          colors: [
+            Colors.transparent,
+            Colors.black,
+            Colors.black,
+            Colors.transparent
+          ],
           stops: [0, .1, .9, 1],
         ).createShader(bounds),
         blendMode: BlendMode.dstIn,
@@ -357,12 +362,19 @@ class _EdsValuePickerState extends State<EdsValuePicker> {
           content: SizedBox(width: 300, child: _ruler()),
         ),
     };
+    final canIncrease = _enabled && _current < widget.max;
+    final canDecrease = _enabled && _current > widget.min;
+    final suffix = widget.suffix.isEmpty ? '' : ' ${widget.suffix}';
+    final next = _format(_scale.advanced(_current, 1)) + suffix;
+    final previous = _format(_scale.advanced(_current, -1)) + suffix;
     return Semantics(
       label: 'Value',
       value: _display(),
       enabled: _enabled,
-      onIncrease: _enabled ? () => _advance(1) : null,
-      onDecrease: _enabled ? () => _advance(-1) : null,
+      increasedValue: canIncrease ? next : null,
+      decreasedValue: canDecrease ? previous : null,
+      onIncrease: canIncrease ? () => _advance(1) : null,
+      onDecrease: canDecrease ? () => _advance(-1) : null,
       child: FocusableActionDetector(
         enabled: _enabled,
         shortcuts: const {

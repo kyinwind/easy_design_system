@@ -36,6 +36,7 @@ class EdsButtonShowcase extends StatelessWidget {
             const _NavigationProgressShowcase(),
             const _CircularProgressShowcase(),
             const _ValuePickerShowcase(),
+            const _TextEditorShowcase(),
           ],
         ),
       ),
@@ -755,6 +756,52 @@ class _ValuePickerShowcaseState extends State<_ValuePickerShowcase> {
             presets: const [100, 300, 500],
             onChanged: (value) => setState(() => _value = value),
           ),
+      ],
+    );
+  }
+}
+
+class _TextEditorShowcase extends StatefulWidget {
+  const _TextEditorShowcase();
+
+  @override
+  State<_TextEditorShowcase> createState() => _TextEditorShowcaseState();
+}
+
+class _TextEditorShowcaseState extends State<_TextEditorShowcase> {
+  final _text = TextEditingController(text: '可缩放的多行文本编辑器');
+  final _zoom = EdsFontZoomController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    _zoom.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: context.edsTokens.spacing.sm,
+      children: [
+        const Text('可缩放文本编辑器 · Text Editor'),
+        ListenableBuilder(
+          listenable: _zoom,
+          builder: (context, child) => EdsCommandGroup(
+            children: [
+              EdsButton('缩小', action: _zoom.decrease),
+              Text('${_zoom.fontSize.toStringAsFixed(0)} pt'),
+              EdsButton('放大', action: _zoom.increase),
+              EdsButton('重置', action: _zoom.reset),
+            ],
+          ),
+        ),
+        EdsTextEditor(
+          controller: _text,
+          zoomController: _zoom,
+          maxLines: 8,
+        ),
       ],
     );
   }

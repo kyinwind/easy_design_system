@@ -51,5 +51,6 @@ class EdsRulerConfiguration {
     return spacing.clamp(4.0, 100.0).toDouble();
   }
 
-  int get resolvedMajorInterval => majorTickInterval < 1 ? 1 : majorTickInterval;
+  int get resolvedMajorInterval =>
+      majorTickInterval < 1 ? 1 : majorTickInterval;
 }

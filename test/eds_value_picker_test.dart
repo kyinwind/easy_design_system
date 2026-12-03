@@ -20,7 +20,8 @@ void main() {
     expect(invalid.isValid, isFalse);
     expect(invalid.normalized(5), 0);
     const scale = EdsValueScale(min: 0, max: 10000, step: 1);
-    expect(scale.visibleTicks(5000, radius: 9999).length, lessThanOrEqualTo(502));
+    expect(
+        scale.visibleTicks(5000, radius: 9999).length, lessThanOrEqualTo(502));
   });
 
   testWidgets('duration picker uses caller units and controlled step',

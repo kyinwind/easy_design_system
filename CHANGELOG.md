@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Swift parity — Phase 7
+
+- Add EdsFontScale, EdsFontZoomController and zoomable plain-text EdsTextEditor with focused platform shortcuts and IME-aware font updates.
+- Add interactive Catalog example and regression tests.
+- Fix value picker accessibility increment/decrement metadata and apply Phase 6 formatter diff.
+
 ### Swift parity — Phase 6
 
 - Add controlled value/duration pickers, pure step scale, and configurable ruler layout with compact, inline and popover styles.

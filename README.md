@@ -1225,3 +1225,13 @@ EdsDurationPicker(
 ```
 
 Compact, inline ruler and anchored popover share EdsValueScale. Standard, compact and minimal ruler configurations expose independent layer visibility. Duration units are display metadata, never a conversion. Exact input currently accepts Dart decimal syntax (dot separator); localized number parsing is not yet implemented. Hosts should supply bounded width for inline controls.
+
+### Zoomable text editor
+
+```dart
+final text = TextEditingController(text: 'Draft');
+final zoom = EdsFontZoomController(fontSize: 16);
+EdsTextEditor(controller: text, zoomController: zoom);
+```
+
+Dispose host-owned controllers when the host is disposed. The editor uses Flutter TextField, supports read-only mode, custom font/insets, and focused Command/Ctrl +/-/0 shortcuts. Font changes preserve the editing value and defer display updates during composition. Native macOS FindBar, native view attachment and rich-text attribute modification are intentionally not part of this Flutter plain-text API; hosts can use their own editor with EdsFontZoomController.
