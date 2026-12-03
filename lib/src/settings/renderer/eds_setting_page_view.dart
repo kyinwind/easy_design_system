@@ -116,8 +116,7 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: tokens.spacing.sm,
         children: [
-          for (final item in section.items)
-            _row(item),
+          for (final item in section.items) _row(item),
           if (section.footer != null) EdsCaptionText(section.footer!),
           if (target != null && target.sectionId != null) _commitBar(target),
         ],
@@ -165,7 +164,11 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
             children: [
               title,
               input,
-              if (editable) Align(alignment: AlignmentDirectional.centerEnd, child: reset),
+              if (editable)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: reset,
+                ),
             ],
           );
         }
@@ -199,7 +202,11 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
             options.firstWhere((option) => option.value == value).label,
         hint: _label('Select', '请选择'),
         isExpanded: true,
-        onChanged: enabled ? (next) { if (next != null) change(next); } : null,
+        onChanged: enabled
+            ? (next) {
+                if (next != null) change(next);
+              }
+            : null,
       );
     }
     if (control is EdsSettingNumber && value is num) {
@@ -217,6 +224,7 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
     if (value is bool) {
       return EdsToggle(
         isOn: value,
+        label: '',
         onChanged: enabled ? change : null,
       );
     }
@@ -286,8 +294,7 @@ class _SettingTextInputState extends State<_SettingTextInput> {
   @override
   void didUpdateWidget(_SettingTextInput oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.value != _controller.text &&
-        oldWidget.value != widget.value) {
+    if (widget.value != _controller.text && oldWidget.value != widget.value) {
       _controller.value = TextEditingValue(
         text: widget.value,
         selection: TextSelection.collapsed(offset: widget.value.length),
