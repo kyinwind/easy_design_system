@@ -41,3 +41,6 @@ CI #238 analyze/test 全通过，四个文件 format 差异按日志修复。Pag
 
 ## 8.4D 第一轮验收
 CI #239 analyze/test 通过，两个 cascade 格式按日志修复。修复旧 action context、热更新删除冲突地址、同步回滚失败 reload 的显式丢弃保护、onCommitted 异常不误报提交失败。新增回归测试与专项验收报告。仍需本批 CI、真实设备、最低 SDK、剩余 SettingKit 差异和发布验收；不宣称完全等价。
+
+## 发布收尾
+逐行读取失败标记 unreadableItemIds，显示错误行、重试、条件依赖保守隐藏，禁止不完整快照提交，暂存草稿保留。热更新在读取失败时要求先恢复。增加同步/异步回归测试及最低 SDK CI；本批待验证。高级能力移出本次发布范围。

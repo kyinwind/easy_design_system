@@ -1236,20 +1236,15 @@ EdsTextEditor(controller: text, zoomController: zoom);
 
 Dispose host-owned controllers when the host is disposed. The editor uses Flutter TextField, supports read-only mode, custom font/insets, and focused Command/Ctrl +/-/0 shortcuts. Font changes preserve the editing value and defer display updates during composition. Native macOS FindBar, native view attachment and rich-text attribute modification are intentionally not part of this Flutter plain-text API; hosts can use their own editor with EdsFontZoomController.
 
-### SettingKit (experimental core)
+### SettingKit (Experimental)
 
-Import `package:easy_design_system/eds_setting_kit.dart` separately. The synchronous core supports typed settings, immediate and staged sections, validation, reset/revert/apply and conflict handling. Use EdsInMemoryStore for previews and implement EdsSettingStore for durable persistence. The renderer and async extensions are not yet implemented. See the SettingKit design document in docs/.
+Import separately: `package:easy_design_system/eds_setting_kit.dart`.
 
-SettingKit preview renderer: declare a typed `control` on each item (EdsSettingToggle, EdsSettingTextField, EdsSettingNumber, EdsSettingChoice or EdsSettingDisplay) and mount `EdsSettingPageView(session: session)` inside a host scroll view. The host owns session disposal and persistence. Text edits are sent on change; staged sections and pages display Apply/Revert. Errors are shown without discarding drafts; the host can receive the original exception through onError. Conflict resolution UI and conditional/custom controls remain pending.
+- Typed declarations, stored/computed sources, sync and async sessions, immediate/staged commits, validation, reset/revert/apply and conflict resolution.
+- Shared PageView, conditional visibility, metadata-only search, custom row registry and redacted diagnostics.
+- Independent action controller/view with prepare/confirm/run and cooperative cancellation.
+- Atomic schema migration runner, declaration updates and host-driven leave decisions.
 
-SettingKit supports optional typed visibility conditions, metadata-only search, host-owned custom control registries and redacted diagnostics. Conditions prefer drafts within the same staged boundary; hidden items retain drafts. Use showsSearch/showsDiagnostics on EdsSettingPageView to enable the optional UI.
+Hosts own session disposal, persistence and navigation. In-memory storage is for previews; durable stores must implement the documented failure-atomic write contract. Async sessions support stored sources only, require explicit loading, and reject concurrent edits while busy. Unreadable rows are isolated and retryable; writes are blocked until a complete validation snapshot is available. Migrations require atomic batch storage and explicit invocation. Cross-process atomicity is not guaranteed.
 
-SettingKit async preview: EdsSettingActionController runs prepare/confirm/run with cooperative cancellation, and EdsSettingActionView provides an optional standalone action UI. EdsSettingAsyncStore and EdsSettingAsyncTransaction provide an independent serialized persistence foundation; they are not yet integrated into EdsSettingSession. A failed rollback requires host reconciliation and a new coordinator.
-
-EdsSettingAsyncSession provides explicit reload, optimistic immediate writes, staged apply/revert/reset, validation and conflict resolution for stored sources. It currently rejects concurrent session mutations while busy rather than queueing UI edits; the transaction coordinator serializes its own writes. The existing PageView still accepts the synchronous session only. Async hosts must bind their own UI and await operations.
-
-The shared EdsSettingPageView now accepts either synchronous or asynchronous sessions via EdsSettingSessionBinding. Async loading is explicit (a Load settings button or host reload); busy controls are disabled and errors are awaited. edsCanLeaveSettings provides host-driven stay/keep/discard/apply decisions; applying distinct section targets is sequential, not atomic. Keeping drafts requires retaining the session.
-
-Schema migrations: run EdsSettingMigrationRunner before opening a session, with an explicit version address and an atomic batch backend. Contiguous transforms stage data and marker together. Non-atomic backends are deliberately rejected. Both sessions support updatePage(next, policy: ...) for same-ID, same-schema declaration replacement; dirty rows cannot be removed or change source/commit boundary. Revert or apply first. Hot update does not execute schema migrations.
-
-See docs/20261204_Swift_Flutter同步验收报告.md for the parity audit and remaining platform/API limitations. SettingKit is experimental; onCommitted is a post-persistence observer and callback exceptions are reported to FlutterError rather than treated as persistence failures.
+SettingKit remains experimental. Native platform features, full Swift hook parity, continuous optimistic queues and device verification are deferred. See [acceptance report](docs/20261204_Swift_Flutter同步验收报告.md).

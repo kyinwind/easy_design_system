@@ -30,3 +30,6 @@ Swift 19192f2da5e28f6ece6e73a308a8d146dc206289；Flutter 0.4.0，未发布新版
 
 ## 结论
 主要功能已提交，不等于完全等价或生产验收通过。当前无实机/最低 SDK 验证；后续优先补齐数据一致性和真实 UI 行为，避免为了形式上的完成度新增大量未验证 API。
+
+## 收尾批次
+CI #240 analyze/test 全通过，仅 action callback 格式差异。按实际 diff 修复，加入 Flutter 3.27.0 独立 CI（依赖解析是否支持该版本尚待验证），逐行读失败隔离、重试及提交快照保护，整理 README/CHANGELOG 为统一发布说明。当前版本仍 0.4.0，本批 CI 尚未验证；最低 SDK 若依赖解析失败需明确调整兼容策略，不能直接宣称支持。SettingKit 保持 experimental。

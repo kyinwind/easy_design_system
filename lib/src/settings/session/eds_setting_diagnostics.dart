@@ -4,6 +4,7 @@ import 'eds_setting_session_binding.dart';
 
 enum EdsSettingDiagnosticKind {
   repairedValue,
+  readFailed,
   crossBoundaryCondition,
   reconciliationRequired,
 }
@@ -24,7 +25,13 @@ List<EdsSettingDiagnostic> edsSettingDiagnostics(
     targets[item.source.address] = session.targetFor(item.id);
   }
   for (final item in session.page.allItems) {
-    if (session.originFor(item.id) == EdsSettingValueOrigin.repaired) {
+    if (session.unreadableItemIds.contains(item.id)) {
+      result.add(EdsSettingDiagnostic(
+        EdsSettingDiagnosticKind.readFailed,
+        itemId: item.id,
+      ));
+    } else if (session.isLoaded &&
+        session.originFor(item.id) == EdsSettingValueOrigin.repaired) {
       result.add(EdsSettingDiagnostic(
         EdsSettingDiagnosticKind.repairedValue,
         itemId: item.id,

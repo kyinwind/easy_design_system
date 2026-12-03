@@ -109,8 +109,11 @@ class EdsSettingActionController extends ChangeNotifier {
     _error = null;
     _progress = null;
     final context = EdsSettingActionContext._(
-      () => !_active || generation != _generation ||
-          _cancelRequested || _disposed,
+      () =>
+          !_active ||
+          generation != _generation ||
+          _cancelRequested ||
+          _disposed,
       (fraction) {
         if (!_active || _phase != EdsSettingActionPhase.running) return;
         _progress = fraction == null || !fraction.isFinite

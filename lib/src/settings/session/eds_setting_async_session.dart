@@ -40,6 +40,21 @@ class EdsSettingAsyncSession extends ChangeNotifier
   final _items = <String, EdsSettingItem<Object>>{};
   final _targets = <String, EdsCommitTarget?>{};
   final _raw = <String, Object?>{};
+  final _unreadable = <String>{};
+
+  Set<String> get unreadableItemIds => Set.unmodifiable(_unreadable);
+
+  void _requireReadable(String id) {
+    if (_unreadable.contains(id)) {
+      throw StateError('Setting read failed: $id');
+    }
+  }
+
+  bool _hasUnreadableDependency(String id) {
+    final refs = _item(id).visibility?.condition.references;
+    return refs != null && _items.values.any((item) =>
+        _unreadable.contains(item.id) && refs.contains(item.source.address));
+  }
   final _drafts = <String, Object?>{};
   final _optimistic = <String, Object?>{};
   bool _loaded = false;
@@ -74,6 +89,7 @@ class EdsSettingAsyncSession extends ChangeNotifier
 
   Object valueFor(String id) {
     if (!_loaded) throw StateError('Session not loaded');
+    _requireReadable(id);
     return _item(id).source.decode(_effective(id)).value;
   }
 
@@ -84,6 +100,7 @@ class EdsSettingAsyncSession extends ChangeNotifier
 
   EdsSettingValueOrigin originFor(String id) {
     if (!_loaded) throw StateError('Session not loaded');
+    _requireReadable(id);
     return _item(id).source.decode(_effective(id)).origin;
   }
 
@@ -99,10 +116,18 @@ class EdsSettingAsyncSession extends ChangeNotifier
     _publish();
     try {
       final next = <String, Object?>{};
+      final failures = <String>{};
       for (final item in _items.values) {
         final address = item.source.address;
-        final raw = await store.readRaw(address);
-        item.source.decode(raw);
+        Object? raw;
+        try {
+          raw = await store.readRaw(address);
+          item.source.decode(raw);
+        } catch (_) {
+          failures.add(item.id);
+          if (_raw.containsKey(item.id)) next[item.id] = _raw[item.id];
+          continue;
+        }
         if (!discardDrafts &&
             _drafts.containsKey(item.id) &&
             !edsSameSettingValue(raw, _raw[item.id])) {
@@ -114,7 +139,10 @@ class EdsSettingAsyncSession extends ChangeNotifier
         ..clear()
         ..addAll(next);
       if (discardDrafts) _drafts.clear();
-      _transaction = EdsSettingAsyncTransaction(store);
+      _unreadable
+        ..clear()
+        ..addAll(failures);
+      if (failures.isEmpty) _transaction = EdsSettingAsyncTransaction(store);
       _loaded = true;
     } finally {
       _busy = false;
@@ -133,12 +161,17 @@ class EdsSettingAsyncSession extends ChangeNotifier
     return null;
   }
 
-  bool isVisible(String id) =>
-      _item(id).visibility?.visible((a) => _lookup(id, a)) ?? true;
+  bool isVisible(String id) {
+    if (_unreadable.contains(id)) return true;
+    if (_hasUnreadableDependency(id)) return false;
+    return _item(id).visibility?.visible((a) => _lookup(id, a)) ?? true;
+  }
 
   bool isEnabled(String id) {
     final item = _item(id);
-    return !item.isDisabled &&
+    return !_unreadable.contains(id) &&
+        !_hasUnreadableDependency(id) &&
+        !item.isDisabled &&
         isVisible(id) &&
         (item.visibility?.enabled((a) => _lookup(id, a)) ?? true);
   }
@@ -214,6 +247,9 @@ class EdsSettingAsyncSession extends ChangeNotifier
     bool optimistic = false,
   }) async {
     if (proposed.isEmpty) return EdsSettingChangeSet(target, const []);
+    if (_unreadable.isNotEmpty) {
+      throw StateError('Reload unreadable settings before committing');
+    }
     _busy = true;
     late EdsSettingChangeSet result;
     try {
@@ -268,6 +304,9 @@ class EdsSettingAsyncSession extends ChangeNotifier
     EdsSettingPageUpdatePolicy policy = EdsSettingPageUpdatePolicy.displayOnly,
   }) async {
     _guard();
+    if (_unreadable.isNotEmpty) {
+      throw StateError('Reload unreadable settings before updating page');
+    }
     final plan = EdsSettingPageUpdatePlan(
       previous: page,
       next: next,
@@ -321,6 +360,7 @@ class EdsSettingAsyncSession extends ChangeNotifier
       final latest = await store.readRaw(item.source.address);
       item.source.decode(latest);
       _raw[id] = latest;
+      _unreadable.remove(id);
       if (resolution == EdsSettingConflictResolution.loadLatest ||
           (_drafts.containsKey(id) &&
               edsSameSettingValue(_drafts[id], latest))) {

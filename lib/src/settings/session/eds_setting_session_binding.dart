@@ -14,6 +14,7 @@ abstract interface class EdsSettingSessionBinding implements Listenable {
   bool get isDirty;
   bool get needsReconciliation;
   Set<String> get dirtyItemIds;
+  Set<String> get unreadableItemIds;
 
   EdsCommitTarget? targetFor(String id);
   Object valueFor(String id);

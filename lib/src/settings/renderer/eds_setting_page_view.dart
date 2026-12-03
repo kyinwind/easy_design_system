@@ -188,10 +188,27 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
   }
 
   Widget _row(EdsSettingItem<Object> item) {
+    if (_session.unreadableItemIds.contains(item.id)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(item.title),
+          EdsCaptionText(_label('Could not read setting', '无法读取设置')),
+          EdsButton(
+            _label('Retry', '重试'),
+            action: _session.isBusy || _session.needsReconciliation
+                ? null
+                : () => _perform(() => _session.reload()),
+          ),
+        ],
+      );
+    }
     final value = _session.valueFor(item.id);
     final enabled = _session.isEnabled(item.id) &&
         !_session.needsReconciliation &&
-        !_session.isBusy;
+        !_session.isBusy &&
+        (_session.targetFor(item.id) != null ||
+            _session.unreadableItemIds.isEmpty);
     final control = item.control;
     final editable = control is! EdsSettingDisplay;
     final canReset = enabled && editable && item.source.defaultValue != null;
@@ -374,7 +391,7 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
       EdsActionItem(
         kind: EdsActionKind.save,
         title: _label('Apply', '应用'),
-        enabled: enabled,
+        enabled: enabled && _session.unreadableItemIds.isEmpty,
         action: () => _perform(() async {
           await _session.apply(target);
         }),

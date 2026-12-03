@@ -65,8 +65,13 @@ class EdsSettingSession extends ChangeNotifier
         _items[item.id] = item;
         _addressIds[item.source.address] = item.id;
         _sections[item.id] = section;
-        _raw[item.id] = item.source.readRaw(store);
-        item.source.decode(_raw[item.id]);
+        try {
+          final raw = item.source.readRaw(store);
+          item.source.decode(raw);
+          _raw[item.id] = raw;
+        } catch (_) {
+          _unreadable.add(item.id);
+        }
       }
     }
   }
@@ -79,6 +84,21 @@ class EdsSettingSession extends ChangeNotifier
   final _items = <String, EdsSettingItem<Object>>{};
   final _sections = <String, EdsSettingSection>{};
   final _raw = <String, Object?>{};
+  final _unreadable = <String>{};
+
+  Set<String> get unreadableItemIds => Set.unmodifiable(_unreadable);
+
+  void _requireReadable(String id) {
+    if (_unreadable.contains(id)) {
+      throw StateError('Setting read failed: $id');
+    }
+  }
+
+  bool _hasUnreadableDependency(String id) {
+    final refs = _item(id).visibility?.condition.references;
+    return refs != null && _items.values.any((item) =>
+        _unreadable.contains(item.id) && refs.contains(item.source.address));
+  }
   final _drafts = <String, Object?>{};
   final _addressIds = <EdsSettingAddress, String>{};
   bool _busy = false;
@@ -109,14 +129,19 @@ class EdsSettingSession extends ChangeNotifier
     if (!identical(_item(item.id), item)) {
       throw ArgumentError('Item is not part of this declaration');
     }
+    _requireReadable(item.id);
     return item.source.decode(_effectiveRaw(item.id)).value;
   }
 
-  Object valueFor(String id) =>
-      _item(id).source.decode(_effectiveRaw(id)).value;
+  Object valueFor(String id) {
+    _requireReadable(id);
+    return _item(id).source.decode(_effectiveRaw(id)).value;
+  }
 
-  EdsSettingValueOrigin originFor(String id) =>
-      _item(id).source.decode(_effectiveRaw(id)).origin;
+  EdsSettingValueOrigin originFor(String id) {
+    _requireReadable(id);
+    return _item(id).source.decode(_effectiveRaw(id)).origin;
+  }
 
   Object? _conditionValue(String observer, EdsSettingAddress address) {
     final id = _addressIds[address];
@@ -128,6 +153,8 @@ class EdsSettingSession extends ChangeNotifier
   }
 
   bool isVisible(String id) {
+    if (_unreadable.contains(id)) return true;
+    if (_hasUnreadableDependency(id)) return false;
     final visibility = _item(id).visibility;
     return visibility?.visible((address) => _conditionValue(id, address)) ??
         true;
@@ -135,7 +162,9 @@ class EdsSettingSession extends ChangeNotifier
 
   bool isEnabled(String id) {
     final item = _item(id);
-    return !item.isDisabled &&
+    return !_unreadable.contains(id) &&
+        !_hasUnreadableDependency(id) &&
+        !item.isDisabled &&
         isVisible(id) &&
         (item.visibility?.enabled(
               (address) => _conditionValue(id, address),
@@ -242,6 +271,9 @@ class EdsSettingSession extends ChangeNotifier
     EdsCommitTarget? target,
   ) {
     if (proposed.isEmpty) return EdsSettingChangeSet(target, const []);
+    if (_unreadable.isNotEmpty) {
+      throw StateError('Reload unreadable settings before committing');
+    }
     _busy = true;
     late EdsSettingChangeSet result;
     try {
@@ -330,6 +362,9 @@ class EdsSettingSession extends ChangeNotifier
     EdsSettingPageUpdatePolicy policy = EdsSettingPageUpdatePolicy.displayOnly,
   }) {
     _guard();
+    if (_unreadable.isNotEmpty) {
+      throw StateError('Reload unreadable settings before updating page');
+    }
     final plan = EdsSettingPageUpdatePlan(
       previous: page,
       next: next,
@@ -374,6 +409,7 @@ class EdsSettingSession extends ChangeNotifier
     final latest = source.readRaw(store);
     source.decode(latest);
     _raw[id] = latest;
+    _unreadable.remove(id);
     if (resolution == EdsSettingConflictResolution.loadLatest ||
         (_drafts.containsKey(id) && edsSameSettingValue(_drafts[id], latest))) {
       _drafts.remove(id);
@@ -389,10 +425,18 @@ class EdsSettingSession extends ChangeNotifier
       throw StateError('Explicit discard required for reconciliation');
     }
     final next = <String, Object?>{};
+    final failures = <String>{};
     for (final entry in _items.entries) {
       final source = entry.value.source;
-      final raw = source.readRaw(store);
-      source.decode(raw);
+      Object? raw;
+      try {
+        raw = source.readRaw(store);
+        source.decode(raw);
+      } catch (_) {
+        failures.add(entry.key);
+        if (_raw.containsKey(entry.key)) next[entry.key] = _raw[entry.key];
+        continue;
+      }
       if (!discardDrafts &&
           _drafts.containsKey(entry.key) &&
           !edsSameSettingValue(raw, _raw[entry.key])) {
@@ -404,7 +448,10 @@ class EdsSettingSession extends ChangeNotifier
     _raw
       ..clear()
       ..addAll(next);
-    _needsReconciliation = false;
+    _unreadable
+      ..clear()
+      ..addAll(failures);
+    if (failures.isEmpty) _needsReconciliation = false;
     notifyListeners();
   }
 }

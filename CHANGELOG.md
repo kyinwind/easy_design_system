@@ -1,105 +1,31 @@
 # Changelog
 
-## Unreleased
+## Unreleased — 0.5.0 preparation
 
-### Swift parity — Phase 8.4D (acceptance pass)
+### Design system and components
 
-- Guard stale async action contexts, removed conflict rows and reconciliation reloads.
-- Report post-commit observer errors without invalidating successful persistence.
-- Add regression coverage and stage parity acceptance report; apply CI #239 formatting corrections.
+- JSON-driven ColorStyle, built-in default/vivid/elegant styles and semantic theme integration.
+- Align normal button role with medium neutral emphasis; add dangerSoft (exhaustive enum switches need a new case).
+- Add CommandGroup, SplitButton, CommandPopover, ActionBar and scoped shortcuts.
+- Add Breadcrumb, ProgressStatusBar, CircularProgress and CircularProgressButton.
+- Add ValuePicker, DurationPicker and configurable ruler layouts.
+- Add FontScale, FontZoomController and Flutter-native zoomable TextEditor.
+- Extend Catalog and regression coverage.
 
-### Swift parity — Phase 8.4C2 (experimental)
+### SettingKit (Experimental)
 
-- Add schema version metadata and explicit atomic migration runner with contiguous transformations.
-- Add sync/async declaration replacement with display-only and structural policies and dirty-row protection.
-- Add migration/update tests and apply CI #238 formatter diff.
+- Separate import; typed declaration, sync/async store and session, immediate/staged edits, validation, conflict detection and rollback.
+- Shared renderer, visibility conditions, search, custom controls, diagnostics and standalone async actions.
+- Atomic schema migration, declaration updates and host-owned leave decisions.
+- Isolate failed setting reads; block commits until a complete validation snapshot is available.
+- Harden stale action callbacks, post-commit notification errors and reconciliation.
 
-### Swift parity — Phase 8.4C1 (experimental)
+### Compatibility and release gates
 
-- Share the setting page renderer across sync and async sessions; await operations, expose loading/busy states and async conflict resolution.
-- Add host-driven leave decisions and widget regression coverage.
-
-### Swift parity — Phase 8.4B (experimental)
-
-- Add independent async session with explicit loading, optimistic immediate updates, staged commits, validation, and conflict resolution.
-- Fix async test constant-map keys and apply CI #236 formatter corrections.
-
-### Swift parity — Phase 8.4A (experimental)
-
-- Add async action lifecycle controller, confirmation/progress UI, async store protocol and serialized transaction coordinator.
-- Async store integration into the settings session, migrations and hot updates remain pending.
-
-### Swift parity — Phase 8.3 (experimental)
-
-- Add typed conditions, commit-boundary-aware visibility, metadata search, custom control registry and redacted diagnostics.
-- Add explicit conflict resolution controls and preserve hidden drafts.
-- Apply Phase 8.2 formatting corrections; prior static analysis and tests passed.
-
-### Swift parity — Phase 8.2 (experimental)
-
-- Add typed setting control descriptors and EdsSettingPageView with EDS controls, adaptive rows, reset and commit bars, and operation error feedback.
-- Add interactive SettingKit Catalog example and renderer tests.
-- Apply Phase 8.1 formatter diff and remove unused import.
-
-### Swift parity — Phase 8.1 (experimental)
-
-- Add optional SettingKit entry point with typed declarations, synchronous sources/store and session draft/commit/validation/conflict handling.
-- Add in-memory atomic batch and sequential compensation tests; renderer and async extensions remain pending.
-
-### Swift parity — Phase 7
-
-- Add EdsFontScale, EdsFontZoomController and zoomable plain-text EdsTextEditor with focused platform shortcuts and IME-aware font updates.
-- Add interactive Catalog example and regression tests.
-- Fix value picker accessibility increment/decrement metadata and apply Phase 6 formatter diff.
-
-### Swift parity — Phase 6
-
-- Add controlled value/duration pickers, pure step scale, and configurable ruler layout with compact, inline and popover styles.
-- Add Catalog examples and numeric/widget regression tests.
-- Apply Phase 5 formatter diff; prior CI passed static analysis and all tests.
-
-### Swift parity — Phase 5
-
-- Add EdsCircularProgress, EdsCircularProgressButton and shared style/state/placement APIs.
-- Add interactive Catalog examples and widget regression tests.
-- Fix long icon-button labels overflowing constrained ActionBar layouts; apply exact Phase 4 formatter diff.
-
-### Swift parity — Phase 4
-
-- Add EdsBreadcrumbItem, EdsBreadcrumb and EdsProgressStatusBar with wrapping, semantic state and progress normalization.
-- Add interactive Catalog examples and widget regression tests.
-- Correct the ActionBar automatic-layout test viewport to accommodate test font metrics.
-
-### Swift parity — Phase 3
-
-- Add EdsActionBar, EdsActionItem and EdsActionShortcut with semantic defaults, adaptive layout and focus-scoped keyboard shortcuts.
-- Add Catalog layout examples and regression tests.
-- Apply the exact remaining Phase 2 formatting diff reported by CI #226.
-
-### Swift parity — Phase 2
-
-- Add EdsCommandGroup, EdsSplitButton and controlled EdsCommandPopover, using themed EDS buttons and Flutter MenuAnchor.
-- Add interactive Catalog examples and widget regression tests.
-- Simplify popover sizing, connect native anchor focus nodes, and cover independent menu disable, outside/Escape dismissal, and narrow command group wrapping.
-
-### Swift parity — Phase 1
-
-- Add `EdsButtonRole.dangerSoft` (soft + danger); exhaustive host switches over the role enum need a new case.
-- Align `normal` with Swift: medium + neutral, with independent medium/soft neutral surfaces in light/dark and rest/hover/pressed states. Existing explicit soft + neutral calls remain the lighter alternative.
-- Preserve the existing general-purpose neutral resolver and Flutter-specific button interactions, including the current semantic outline border recipe.
-- Correct the Catalog secondary-role equivalence example; add role and neutral-state regression tests.
-- Align Vivid and Elegant built-in color style parameters and bundled JSON with Swift 0.6.3; default theme and style already match.
-- Add typography render regression coverage for custom size, weight, family and system text scaling.
-- Keep analyzer warnings/errors fatal, but allow informational diagnostics on newer Flutter SDKs to preserve legacy Material import compatibility.
-
-### Theme / Color Style
-
-- 新增 JSON 驱动的 `EdsColorStyle`，同一组 Seed 可选择默认、浓烈、淡雅或调用方自定义风格。
-- Color Style 分别配置 Light / Dark Tone、strong / soft / medium 交互态以及可选 `contentColors` 前景色。
-- `EdsThemeData`、Theme Scope、Color Resolver、Interaction Resolver、Button 和 Theme JSON 全链路接入 Color Style；`semanticOverrides` 保持最高优先级。
-- 随包新增 `eds_default_color_style.json`、`eds_vivid_color_style.json`、`eds_elegant_color_style.json`，并校验同步常量与 JSON 不漂移。
-- Catalog 顶部增加 Seed × Color Style 独立选择，全部页面实时刷新；主题编辑器改用解析后的语义色。
-- 新增 Style JSON 严格校验、Theme JSON round-trip、风格差异、前景色优先级和 WCAG AA 对比度测试。
+- Preserve existing Flutter-specific APIs; no added third-party dependencies.
+- Add CI check for the declared minimum Flutter 3.27.0 alongside stable.
+- SettingKit is experimental; full Swift equivalence and platform device verification are not claimed.
+- Version and tag remain unchanged pending acceptance.
 
 ## 0.4.0 — 2026-09-27
 
