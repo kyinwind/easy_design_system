@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Swift parity — Phase 8.4B (experimental)
+
+- Add independent async session with explicit loading, optimistic immediate updates, staged commits, validation, and conflict resolution.
+- Fix async test constant-map keys and apply CI #236 formatter corrections.
+
 ### Swift parity — Phase 8.4A (experimental)
 
 - Add async action lifecycle controller, confirmation/progress UI, async store protocol and serialized transaction coordinator.

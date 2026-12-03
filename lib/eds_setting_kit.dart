@@ -16,3 +16,4 @@ export 'src/settings/session/eds_setting_action.dart';
 export 'src/settings/store/eds_setting_async_store.dart';
 export 'src/settings/store/eds_setting_async_transaction.dart';
 export 'src/settings/renderer/eds_setting_action_view.dart';
+export 'src/settings/session/eds_setting_async_session.dart';

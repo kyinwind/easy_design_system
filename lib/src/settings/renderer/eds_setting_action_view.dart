@@ -69,8 +69,7 @@ class _EdsSettingActionViewState extends State<EdsSettingActionView> {
           EdsSettingActionPhase.preparing => _label('Preparing', '正在准备'),
           EdsSettingActionPhase.awaitingConfirmation =>
             _label('Awaiting confirmation', '等待确认'),
-          EdsSettingActionPhase.running =>
-            _label('Running', '正在执行'),
+          EdsSettingActionPhase.running => _label('Running', '正在执行'),
           EdsSettingActionPhase.succeeded => _label('Completed', '已完成'),
           EdsSettingActionPhase.failed => _label('Failed', '执行失败'),
           EdsSettingActionPhase.cancelled => _label('Cancelled', '已取消'),
@@ -96,9 +95,8 @@ class _EdsSettingActionViewState extends State<EdsSettingActionView> {
             if (controller.isBusy)
               EdsButton(
                 _label('Cancel', '取消'),
-                action: controller.cancellationRequested
-                    ? null
-                    : controller.cancel,
+                action:
+                    controller.cancellationRequested ? null : controller.cancel,
               ),
           ],
         );

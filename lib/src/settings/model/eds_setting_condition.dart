@@ -42,8 +42,7 @@ class _Equals extends EdsSettingCondition {
   Set<EdsSettingAddress> get references => {address};
 
   @override
-  bool isSatisfied(EdsConditionLookup lookup) =>
-      lookup(address) == expected;
+  bool isSatisfied(EdsConditionLookup lookup) => lookup(address) == expected;
 }
 
 class _Contains extends EdsSettingCondition {
@@ -93,8 +92,7 @@ class _Not extends EdsSettingCondition {
   Set<EdsSettingAddress> get references => condition.references;
 
   @override
-  bool isSatisfied(EdsConditionLookup lookup) =>
-      !condition.isSatisfied(lookup);
+  bool isSatisfied(EdsConditionLookup lookup) => !condition.isSatisfied(lookup);
 }
 
 enum EdsSettingConditionEffect { hidden, shown, disabled, enabled }

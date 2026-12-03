@@ -4,7 +4,8 @@ import 'package:easy_design_system/eds_setting_kit.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('action prepares, confirms, runs and reports bounded progress', () async {
+  test('action prepares, confirms, runs and reports bounded progress',
+      () async {
     final events = <String>[];
     final controller = EdsSettingActionController(
       EdsSettingAction(
@@ -77,11 +78,11 @@ void main() {
     final transaction = EdsSettingAsyncTransaction(EdsAsyncStoreAdapter(store));
     final first = transaction.commit(
       const [EdsSettingWrite(address, 1)],
-      expected: const {address: null},
+      expected: {address: null},
     );
     final second = transaction.commit(
       const [EdsSettingWrite(address, 2)],
-      expected: const {address: null},
+      expected: {address: null},
     );
     await Future.wait([
       first,
@@ -90,7 +91,7 @@ void main() {
     expect(store.readRaw(address), 1);
     await transaction.commit(
       const [EdsSettingWrite(address, 3)],
-      expected: const {address: 1},
+      expected: {address: 1},
     );
     expect(store.readRaw(address), 3);
   });

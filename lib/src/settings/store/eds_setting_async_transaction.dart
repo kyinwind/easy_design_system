@@ -9,7 +9,8 @@ class EdsAsyncTransactionConflict implements Exception {
 }
 
 class EdsAsyncTransactionFailure implements Exception {
-  EdsAsyncTransactionFailure(this.cause, List<EdsSettingAddress> rollbackFailures)
+  EdsAsyncTransactionFailure(
+      this.cause, List<EdsSettingAddress> rollbackFailures)
       : rollbackFailures = List.unmodifiable(rollbackFailures);
 
   final Object cause;
@@ -81,7 +82,8 @@ class EdsSettingAsyncTransaction {
       final failed = <EdsSettingAddress>[];
       for (final change in written.reversed) {
         try {
-          await _write(EdsSettingWrite(change.address, expected[change.address]));
+          await _write(
+              EdsSettingWrite(change.address, expected[change.address]));
         } catch (_) {
           failed.add(change.address);
         }

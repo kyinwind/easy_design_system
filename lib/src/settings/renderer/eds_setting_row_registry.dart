@@ -46,9 +46,11 @@ class EdsSettingRowRegistry {
           itemId: row.itemId,
           value: row.value as T,
           enabled: row.enabled,
-          onChanged: row.onChanged == null ? null : (value) {
-            row.onChanged!(value);
-          },
+          onChanged: row.onChanged == null
+              ? null
+              : (value) {
+                  row.onChanged!(value);
+                },
         ),
       );
     };

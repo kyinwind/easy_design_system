@@ -84,7 +84,8 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
       builder: (context, child) {
         final page = _session.page;
         final tokens = context.edsTokens;
-        final matches = edsSearchSettingItems(_session, _query).map((i) => i.id).toSet();
+        final matches =
+            edsSearchSettingItems(_session, _query).map((i) => i.id).toSet();
         final pageTarget = const EdsCommitTarget.page();
         final hasPageCommit = page.sections.any(
           (section) => page.targetFor(section) == pageTarget,
@@ -157,7 +158,8 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
 
   Widget _row(EdsSettingItem<Object> item) {
     final value = _session.valueFor(item.id);
-    final enabled = _session.isEnabled(item.id) && !_session.needsReconciliation;
+    final enabled =
+        _session.isEnabled(item.id) && !_session.needsReconciliation;
     final control = item.control;
     final editable = control is! EdsSettingDisplay;
     final canReset = enabled && editable && item.source.defaultValue != null;
@@ -233,7 +235,8 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
               enabled: enabled,
               onChanged: enabled ? change : null,
             ),
-          ) ?? Text(_label('Custom control unavailable', '自定义控件未注册'));
+          ) ??
+          Text(_label('Custom control unavailable', '自定义控件未注册'));
     }
     if (control is EdsSettingChoice) {
       final options = control.options;

@@ -29,3 +29,6 @@ CI #234 analyze/test 通过，仅两个文件格式差异，本批按日志修�
 
 ## 8.4A 实施记录
 新增独立异步动作控制器与 action view（prepare/confirm/run/progress/cooperative cancel），独立异步 store 协议、同步 store adapter、串行 transaction coordinator（基线检查、原子批量或逐项补偿、回滚失败锁定）。不声称已接入同步 Session；无跨进程锁、取消不撤销已执行副作用。动作行暂为独立 Widget，后续整合无值源声明。异步 Session、迁移、热更新、离页策略、回滚与 UI 测试仍待补充。CI #235 analyze 通过，format 失败，测试当时运行中且日志不可读取，本批未猜测修改格式。
+
+## 8.4B 实施记录
+CI #235 analyze/test 通过，#236 测试 const Map 自定义地址键编译失败；本批移除 const，应用实际 formatter diff。新增独立 EdsSettingAsyncSession：显式 reload、stored only、受控草稿、即时乐观更新及失败恢复、暂存成功后清草稿、校验、冲突解决和回滚失败保护。与 Swift 乐观排队不同，首版 busy 时拒绝并发编辑；底层协调器仍串行执行。现有 PageView 尚未适配异步 session，宿主需自行绑定及 await。异步 computed、逐行读取失败诊断、迁移/热更新/离页、UI 与真实后端验收仍待完成。未运行本批 CI。

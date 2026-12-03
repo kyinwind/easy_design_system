@@ -43,8 +43,7 @@ class EdsAsyncStoreAdapter extends EdsSettingAsyncStore {
       store.writeRaw(address, value);
 
   @override
-  Future<void> remove(EdsSettingAddress address) async =>
-      store.remove(address);
+  Future<void> remove(EdsSettingAddress address) async => store.remove(address);
 
   @override
   Future<void> commitBatch(List<EdsSettingWrite> changes) async =>
