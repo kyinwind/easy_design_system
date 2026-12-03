@@ -1,8 +1,88 @@
 import 'package:easy_design_system/easy_design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('disabled menu does not disable the primary command',
+      (tester) async {
+    var count = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EdsSplitButton<String>(
+            'Export',
+            isMenuDisabled: true,
+            action: () => count++,
+            items: const [EdsMenuItem(value: 'pdf', label: 'PDF')],
+            onSelected: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Export'));
+    await tester.tap(find.byTooltip('More actions'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(count, 1);
+    expect(find.text('PDF'), findsNothing);
+  });
+
+  testWidgets('popover dismisses with outside tap and Escape', (tester) async {
+    var presented = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => EdsCommandPopover(
+              'Options',
+              isPresented: presented,
+              onChanged: (value) => setState(() => presented = value),
+              content: const Text('Panel'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Options'));
+    await tester.pumpAndSettle();
+    expect(find.text('Panel'), findsOneWidget);
+    await tester.tapAt(const Offset(700, 500));
+    await tester.pumpAndSettle();
+    expect(presented, isFalse);
+    await tester.tap(find.text('Options'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(presented, isFalse);
+    expect(find.text('Panel'), findsNothing);
+  });
+
+  testWidgets('command group wraps in a narrow viewport', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 100,
+              child: EdsCommandGroup(
+                children: [
+                  EdsButton('First', action: () {}),
+                  EdsButton('Second', action: () {}),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      tester.getTopLeft(find.text('Second')).dy,
+      greaterThan(tester.getTopLeft(find.text('First')).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('command group keeps child actions independent', (tester) async {
     var count = 0;
     await tester.pumpWidget(

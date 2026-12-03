@@ -6,6 +6,7 @@
 
 - Add EdsCommandGroup, EdsSplitButton and controlled EdsCommandPopover, using themed EDS buttons and Flutter MenuAnchor.
 - Add interactive Catalog examples and widget regression tests.
+- Simplify popover sizing, connect native anchor focus nodes, and cover independent menu disable, outside/Escape dismissal, and narrow command group wrapping.
 
 ### Swift parity — Phase 1
 

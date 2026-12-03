@@ -7,7 +7,7 @@ import '../../widgets/eds_menu.dart';
 import 'eds_command_group.dart';
 
 /// A primary action and an independently enabled menu of alternatives.
-class EdsSplitButton<T> extends StatelessWidget {
+class EdsSplitButton<T> extends StatefulWidget {
   EdsSplitButton(
     this.title, {
     super.key,
@@ -33,23 +33,41 @@ class EdsSplitButton<T> extends StatelessWidget {
   final EdsButtonAppearance appearance;
 
   @override
+  State<EdsSplitButton<T>> createState() => _EdsSplitButtonState<T>();
+}
+
+class _EdsSplitButtonState<T> extends State<EdsSplitButton<T>> {
+  final FocusNode _menuFocus = FocusNode();
+  final MenuController _menu = MenuController();
+
+  @override
+  void dispose() {
+    _menuFocus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final tokens = context.edsTokens;
     final scheme = context.edsScheme;
     final menuEnabled =
-        !isMenuDisabled && onSelected != null && items.isNotEmpty;
+        !widget.isMenuDisabled &&
+        widget.onSelected != null &&
+        widget.items.isNotEmpty;
     return EdsCommandGroup(
       spacing: 1,
       children: [
         EdsButton.styled(
-          title,
-          emphasis: appearance.emphasis,
-          tone: appearance.tone,
-          size: appearance.size,
-          icon: icon,
-          action: isPrimaryDisabled ? null : action,
+          widget.title,
+          emphasis: widget.appearance.emphasis,
+          tone: widget.appearance.tone,
+          size: widget.appearance.size,
+          icon: widget.icon,
+          action: widget.isPrimaryDisabled ? null : widget.action,
         ),
         MenuAnchor(
+          controller: _menu,
+          childFocusNode: _menuFocus,
           style: MenuStyle(
             backgroundColor: WidgetStatePropertyAll(scheme.surfaceOverlay),
             surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -64,11 +82,11 @@ class EdsSplitButton<T> extends StatelessWidget {
             ),
           ),
           menuChildren: [
-            for (final item in items)
+            for (final item in widget.items)
               MenuItemButton(
                 leadingIcon: item.icon == null ? null : Icon(item.icon),
                 onPressed: menuEnabled && item.enabled
-                    ? () => onSelected?.call(item.value)
+                    ? () => widget.onSelected?.call(item.value)
                     : null,
                 child: Text(
                   item.label,
@@ -79,16 +97,18 @@ class EdsSplitButton<T> extends StatelessWidget {
           builder: (context, controller, child) => EdsButton.styled(
             '',
             icon: Icons.keyboard_arrow_down,
-            emphasis: appearance.emphasis,
-            tone: appearance.tone,
-            size: appearance.size,
-            tooltip: menuAccessibilityLabel,
-            semanticLabel: menuAccessibilityLabel,
+            emphasis: widget.appearance.emphasis,
+            tone: widget.appearance.tone,
+            size: widget.appearance.size,
+            tooltip: widget.menuAccessibilityLabel,
+            semanticLabel: widget.menuAccessibilityLabel,
+            focusNode: _menuFocus,
             action: menuEnabled
                 ? () {
                     if (controller.isOpen) {
                       controller.close();
                     } else {
+                      _menuFocus.requestFocus();
                       controller.open();
                     }
                   }

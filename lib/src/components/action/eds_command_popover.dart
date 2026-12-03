@@ -54,6 +54,7 @@ class _EdsCommandPopoverState extends State<EdsCommandPopover> {
       if (!mounted) return;
       final shouldOpen = widget.enabled && widget.isPresented;
       if (shouldOpen && !_menu.isOpen) {
+        _anchorFocus.requestFocus();
         _menu.open();
       } else if (!shouldOpen && _menu.isOpen) {
         _menu.close();
@@ -71,11 +72,13 @@ class _EdsCommandPopoverState extends State<EdsCommandPopover> {
   Widget build(BuildContext context) {
     final tokens = context.edsTokens;
     final scheme = context.edsScheme;
+    final availableWidth = MediaQuery.sizeOf(context).width - 48;
+    final maxWidth = availableWidth.clamp(0.0, 360.0).toDouble();
     return MenuAnchor(
       controller: _menu,
       childFocusNode: _anchorFocus,
       onClose: () {
-        if (mounted && widget.isPresented) {
+        if (mounted && widget.isPresented && widget.enabled) {
           widget.onChanged(false);
         }
       },
@@ -98,11 +101,7 @@ class _EdsCommandPopoverState extends State<EdsCommandPopover> {
           theme: context.edsThemeData,
           brightness: context.edsBrightness,
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: (MediaQuery.sizeOf(context).width - 48)
-                  .clamp(0.0, 360.0)
-                  .toDouble(),
-            ),
+            constraints: BoxConstraints(maxWidth: maxWidth),
             child: widget.content,
           ),
         ),
