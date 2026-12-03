@@ -33,6 +33,7 @@ class EdsButtonShowcase extends StatelessWidget {
             _newCapabilitySection(context),
             const _CommandControlsShowcase(),
             const _ActionBarShowcase(),
+            const _NavigationProgressShowcase(),
           ],
         ),
       ),
@@ -585,6 +586,62 @@ class _ActionBarShowcaseState extends State<_ActionBarShowcase> {
           EdsActionBar(items, layoutStyle: layout),
         ],
         Text(_status),
+      ],
+    );
+  }
+}
+
+class _NavigationProgressShowcase extends StatefulWidget {
+  const _NavigationProgressShowcase();
+
+  @override
+  State<_NavigationProgressShowcase> createState() =>
+      _NavigationProgressShowcaseState();
+}
+
+class _NavigationProgressShowcaseState extends State<_NavigationProgressShowcase> {
+  int _current = 2;
+  double _progress = 0.5;
+  bool _indeterminate = false;
+
+  @override
+  Widget build(BuildContext context) {
+    const titles = ['首页', '项目', '编辑'];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: context.edsTokens.spacing.sm,
+      children: [
+        const Text('导航与状态进度 · Navigation & Progress'),
+        EdsBreadcrumb(
+          items: [
+            for (var i = 0; i <= _current; i++)
+              EdsBreadcrumbItem(
+                id: 'page-$i',
+                title: titles[i],
+                icon: i == 0 ? Icons.home_outlined : null,
+                isCurrent: i == _current,
+                action: () => setState(() => _current = i),
+              ),
+          ],
+        ),
+        EdsButton('重置路径', action: () => setState(() => _current = 2)),
+        EdsProgressStatusBar(
+          _indeterminate ? '正在准备' : '处理中 ${(_progress * 100).round()}%',
+          fractionCompleted: _indeterminate ? null : _progress,
+        ),
+        Slider(
+          value: _progress,
+          onChanged: (value) => setState(() => _progress = value),
+        ),
+        Row(
+          children: [
+            const Text('不确定进度'),
+            Switch(
+              value: _indeterminate,
+              onChanged: (value) => setState(() => _indeterminate = value),
+            ),
+          ],
+        ),
       ],
     );
   }

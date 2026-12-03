@@ -1183,3 +1183,15 @@ EdsActionBar([
 ```
 
 Semantic actions provide localized titles, icons and roles; custom items can override emphasis, tone and size. Automatic layout uses a synchronous label measurement and switches to a plain-button command group when needed. Horizontal layout scrolls if necessary; wrapping and compact layouts are also available. Shortcuts work when focus is within the bar, not globally in the host editor. Explicit IDs are recommended for reorderable items; duplicate shortcuts use the first enabled command.
+
+### Breadcrumb and progress status
+
+```dart
+EdsBreadcrumb(items: [
+  EdsBreadcrumbItem(id: 'home', title: 'Home', action: goHome),
+  const EdsBreadcrumbItem(id: 'editor', title: 'Editor', isCurrent: true),
+]);
+const EdsProgressStatusBar('Exporting', fractionCompleted: 0.65);
+```
+
+Breadcrumb nodes wrap and current nodes are never actionable. Progress is host-owned: finite fractions clamp to 0–1, while null and non-finite values display an indeterminate spinner. The status message wraps without a fixed-height restriction.

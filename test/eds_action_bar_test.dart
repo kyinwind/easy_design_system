@@ -29,6 +29,8 @@ void main() {
 
   testWidgets('automatic layout switches to compact without a frame delay',
       (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1600, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final items = [
       for (var i = 0; i < 3; i++)
         EdsActionItem(
@@ -45,7 +47,7 @@ void main() {
             ),
           ),
         );
-    await tester.pumpWidget(host(700));
+    await tester.pumpWidget(host(1500));
     expect(find.byType(EdsCommandGroup), findsNothing);
     await tester.pumpWidget(host(250));
     expect(find.byType(EdsCommandGroup), findsOneWidget);

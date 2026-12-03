@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Swift parity — Phase 4
+
+- Add EdsBreadcrumbItem, EdsBreadcrumb and EdsProgressStatusBar with wrapping, semantic state and progress normalization.
+- Add interactive Catalog examples and widget regression tests.
+- Correct the ActionBar automatic-layout test viewport to accommodate test font metrics.
+
 ### Swift parity — Phase 3
 
 - Add EdsActionBar, EdsActionItem and EdsActionShortcut with semantic defaults, adaptive layout and focus-scoped keyboard shortcuts.
