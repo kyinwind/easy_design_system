@@ -77,6 +77,7 @@ class EdsSettingActionController extends ChangeNotifier {
   bool _active = false;
   bool _cancelRequested = false;
   bool _disposed = false;
+  int _generation = 0;
 
   EdsSettingActionPhase get phase => _phase;
   double? get progress => _progress;
@@ -103,11 +104,13 @@ class EdsSettingActionController extends ChangeNotifier {
     if (_disposed) throw StateError('Action controller disposed');
     if (_active) throw StateError('Action already running');
     _active = true;
+    final generation = ++_generation;
     _cancelRequested = false;
     _error = null;
     _progress = null;
     final context = EdsSettingActionContext._(
-      () => _cancelRequested || _disposed,
+      () => !_active || generation != _generation ||
+          _cancelRequested || _disposed,
       (fraction) {
         if (!_active || _phase != EdsSettingActionPhase.running) return;
         _progress = fraction == null || !fraction.isFinite

@@ -148,6 +148,7 @@ void main() {
     expect(() => session.apply(target), throwsA(isA<EdsSettingApplyFailure>()));
     expect(session.needsReconciliation, isTrue);
     expect(() => session.setValue(toggle, true), throwsStateError);
+    expect(() => session.reload(), throwsStateError);
     session.reload(discardDrafts: true);
     expect(session.needsReconciliation, isFalse);
     expect(session.value(font), 18);

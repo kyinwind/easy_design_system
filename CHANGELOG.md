@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Swift parity — Phase 8.4D (acceptance pass)
+
+- Guard stale async action contexts, removed conflict rows and reconciliation reloads.
+- Report post-commit observer errors without invalidating successful persistence.
+- Add regression coverage and stage parity acceptance report; apply CI #239 formatting corrections.
+
 ### Swift parity — Phase 8.4C2 (experimental)
 
 - Add schema version metadata and explicit atomic migration runner with contiguous transformations.

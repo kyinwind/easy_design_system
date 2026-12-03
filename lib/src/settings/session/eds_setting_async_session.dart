@@ -245,8 +245,21 @@ class EdsSettingAsyncSession extends ChangeNotifier
       _busy = false;
       _publish();
     }
-    if (!_disposed) onCommitted?.call(result);
+    if (!_disposed) _notifyCommitted(result);
     return result;
+  }
+
+  void _notifyCommitted(EdsSettingChangeSet result) {
+    try {
+      onCommitted?.call(result);
+    } catch (error, stack) {
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'SettingKit',
+        context: ErrorDescription('reporting a completed setting commit'),
+      ));
+    }
   }
 
   /// Atomically replaces the in-memory declaration after new reads succeed.
@@ -281,9 +294,15 @@ class EdsSettingAsyncSession extends ChangeNotifier
         }
       }
       _page = next;
-      _items..clear()..addAll(items);
-      _targets..clear()..addAll(targets);
-      _raw..clear()..addAll(raw);
+      _items
+        ..clear()
+        ..addAll(items);
+      _targets
+        ..clear()
+        ..addAll(targets);
+      _raw
+        ..clear()
+        ..addAll(raw);
     } finally {
       _busy = false;
       _publish();

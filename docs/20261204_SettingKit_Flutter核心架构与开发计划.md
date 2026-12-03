@@ -38,3 +38,6 @@ CI #235 analyze/test 通过，#236 测试 const Map 自定义地址键编译失�
 
 ## 8.4C2 实施记录
 CI #238 analyze/test 全通过，四个文件 format 差异按日志修复。Page 增加 schemaVersion；独立迁移 runner 由宿主在 session 初始化前调用，要求 atomic batch 后端、连续版本链、地址白名单、数据和版本标记同批提交；拒绝降级、非原子后端，避免崩溃后半迁移。同步/异步 updatePage 支持 displayOnly 和 structural，保持同 page ID/schema，兼容行保留镜像和草稿；拒绝脏行删除或变更源/提交边界，computed 需同源对象，新增行读完才替换声明。与 Swift 不完全同构，未实现迁移自动触发、非原子迁移、逐行读取错误恢复、运行中声明更新及动作状态迁移；CI 待验证。
+
+## 8.4D 第一轮验收
+CI #239 analyze/test 通过，两个 cascade 格式按日志修复。修复旧 action context、热更新删除冲突地址、同步回滚失败 reload 的显式丢弃保护、onCommitted 异常不误报提交失败。新增回归测试与专项验收报告。仍需本批 CI、真实设备、最低 SDK、剩余 SettingKit 差异和发布验收；不宣称完全等价。

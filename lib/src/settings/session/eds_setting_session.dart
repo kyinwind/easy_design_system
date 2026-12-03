@@ -273,8 +273,21 @@ class EdsSettingSession extends ChangeNotifier
       _busy = false;
     }
     notifyListeners();
-    onCommitted?.call(result);
+    _notifyCommitted(result);
     return result;
+  }
+
+  void _notifyCommitted(EdsSettingChangeSet result) {
+    try {
+      onCommitted?.call(result);
+    } catch (error, stack) {
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: error,
+        stack: stack,
+        library: 'SettingKit',
+        context: ErrorDescription('reporting a completed setting commit'),
+      ));
+    }
   }
 
   void _persist(List<EdsSettingChange> changes) {
@@ -339,10 +352,18 @@ class EdsSettingSession extends ChangeNotifier
       }
     }
     _page = next;
-    _items..clear()..addAll(items);
-    _sections..clear()..addAll(sections);
-    _addressIds..clear()..addAll(addresses);
-    _raw..clear()..addAll(raw);
+    _items
+      ..clear()
+      ..addAll(items);
+    _sections
+      ..clear()
+      ..addAll(sections);
+    _addressIds
+      ..clear()
+      ..addAll(addresses);
+    _raw
+      ..clear()
+      ..addAll(raw);
     notifyListeners();
   }
 
@@ -364,6 +385,9 @@ class EdsSettingSession extends ChangeNotifier
   /// conflicts explicitly; reconciliation requires explicit discard consent.
   void reload({bool discardDrafts = false}) {
     if (_busy) throw StateError('Session is busy');
+    if (_needsReconciliation && !discardDrafts) {
+      throw StateError('Explicit discard required for reconciliation');
+    }
     final next = <String, Object?>{};
     for (final entry in _items.entries) {
       final source = entry.value.source;

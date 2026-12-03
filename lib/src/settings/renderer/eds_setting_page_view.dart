@@ -325,9 +325,11 @@ class _EdsSettingPageViewState extends State<EdsSettingPageView> {
     final address = conflict is EdsSettingConflict
         ? conflict.address
         : (conflict as EdsAsyncTransactionConflict).address;
-    final item = _session.page.allItems.firstWhere(
+    final matches = _session.page.allItems.where(
       (item) => item.source.address == address,
     );
+    if (matches.isEmpty) return const SizedBox.shrink();
+    final item = matches.first;
     return Wrap(
       spacing: context.edsTokens.spacing.xs,
       children: [
