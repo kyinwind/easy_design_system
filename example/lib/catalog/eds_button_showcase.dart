@@ -35,6 +35,7 @@ class EdsButtonShowcase extends StatelessWidget {
             const _ActionBarShowcase(),
             const _NavigationProgressShowcase(),
             const _CircularProgressShowcase(),
+            const _ValuePickerShowcase(),
           ],
         ),
       ),
@@ -693,7 +694,8 @@ class _CircularProgressShowcaseState extends State<_CircularProgressShowcase> {
           spacing: context.edsTokens.spacing.xs,
           children: [
             for (final state in EdsProgressButtonState.values)
-              EdsButton(state.name, action: () => setState(() => _state = state)),
+              EdsButton(state.name,
+                  action: () => setState(() => _state = state)),
           ],
         ),
         Wrap(
@@ -706,6 +708,53 @@ class _CircularProgressShowcaseState extends State<_CircularProgressShowcase> {
               ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+class _ValuePickerShowcase extends StatefulWidget {
+  const _ValuePickerShowcase();
+
+  @override
+  State<_ValuePickerShowcase> createState() => _ValuePickerShowcaseState();
+}
+
+class _ValuePickerShowcaseState extends State<_ValuePickerShowcase> {
+  double _value = 300;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: context.edsTokens.spacing.sm,
+      children: [
+        const Text('数值与时间选择 · Value Picker'),
+        for (final style in EdsValuePickerStyle.values) ...[
+          Text(style.name),
+          EdsDurationPicker(
+            value: _value,
+            min: 100,
+            max: 500,
+            step: 10,
+            style: style,
+            onChanged: (value) => setState(() => _value = value),
+          ),
+        ],
+        for (final config in [
+          EdsRulerConfiguration.compact,
+          EdsRulerConfiguration.minimal,
+        ])
+          EdsDurationPicker(
+            value: _value,
+            min: 100,
+            max: 500,
+            step: 10,
+            style: EdsValuePickerStyle.ruler,
+            rulerConfiguration: config,
+            presets: const [100, 300, 500],
+            onChanged: (value) => setState(() => _value = value),
+          ),
       ],
     );
   }

@@ -47,13 +47,14 @@ class EdsCircularProgressButton extends StatelessWidget {
           EdsProgressButtonState.completed => chinese ? '已完成' : 'Completed',
         };
     final background = switch (state) {
-      EdsProgressButtonState.idle => style.idleBackground ?? scheme.surfaceSunken,
-      EdsProgressButtonState.running =>
-        style.runningBackground ?? scheme.brandForeground.withValues(alpha: .22),
-      EdsProgressButtonState.paused =>
-        style.pausedBackground ?? scheme.warningForeground.withValues(alpha: .18),
-      EdsProgressButtonState.completed =>
-        style.completedBackground ?? scheme.successForeground.withValues(alpha: .22),
+      EdsProgressButtonState.idle =>
+        style.idleBackground ?? scheme.surfaceSunken,
+      EdsProgressButtonState.running => style.runningBackground ??
+          scheme.brandForeground.withValues(alpha: .22),
+      EdsProgressButtonState.paused => style.pausedBackground ??
+          scheme.warningForeground.withValues(alpha: .18),
+      EdsProgressButtonState.completed => style.completedBackground ??
+          scheme.successForeground.withValues(alpha: .22),
     };
     final foreground =
         action == null ? scheme.foregroundDisabled : scheme.foregroundPrimary;

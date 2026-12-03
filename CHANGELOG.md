@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Swift parity — Phase 6
+
+- Add controlled value/duration pickers, pure step scale, and configurable ruler layout with compact, inline and popover styles.
+- Add Catalog examples and numeric/widget regression tests.
+- Apply Phase 5 formatter diff; prior CI passed static analysis and all tests.
+
 ### Swift parity — Phase 5
 
 - Add EdsCircularProgress, EdsCircularProgressButton and shared style/state/placement APIs.

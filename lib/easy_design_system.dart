@@ -62,3 +62,7 @@ export 'src/components/progress/eds_progress_status_bar.dart';
 export 'src/components/progress/eds_circular_progress.dart';
 export 'src/components/progress/eds_circular_progress_button.dart';
 export 'src/components/progress/eds_circular_progress_style.dart';
+export 'src/components/input/eds_value_scale.dart';
+export 'src/components/input/eds_value_picker_style.dart';
+export 'src/components/input/eds_value_picker.dart';
+export 'src/components/input/eds_duration_picker.dart';

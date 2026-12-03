@@ -1209,3 +1209,19 @@ EdsCircularProgressButton(
 ```
 
 Both widgets share EdsCircularProgressStyle. Angles use degrees; the default is -90 (12 o'clock). Progress is clamped to 0–1, non-finite progress becomes zero, and the host owns all state changes. A null action disables the center. Value text and center content are customizable.
+
+### Value and duration pickers
+
+```dart
+EdsDurationPicker(
+  value: pauseMilliseconds,
+  min: 100,
+  max: 500,
+  step: 10,
+  style: EdsValuePickerStyle.ruler,
+  rulerConfiguration: EdsRulerConfiguration.compact,
+  onChanged: updatePause,
+);
+```
+
+Compact, inline ruler and anchored popover share EdsValueScale. Standard, compact and minimal ruler configurations expose independent layer visibility. Duration units are display metadata, never a conversion. Exact input currently accepts Dart decimal syntax (dot separator); localized number parsing is not yet implemented. Hosts should supply bounded width for inline controls.

@@ -36,9 +36,8 @@ class EdsCircularProgress extends StatelessWidget {
         dimension: style.resolvedDiameter,
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: fraction, end: fraction),
-          duration: reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 250),
+          duration:
+              reduceMotion ? Duration.zero : const Duration(milliseconds: 250),
           curve: Curves.easeInOut,
           builder: (context, value, child) => CustomPaint(
             painter: _RingPainter(
