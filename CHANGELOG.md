@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — 0.5.0 preparation
+## 0.5.0 — 2026-12-04
 
 ### Design system and components
 
@@ -25,7 +25,7 @@
 - Preserve existing Flutter-specific APIs; no added third-party dependencies.
 - Add CI check for the declared minimum Flutter 3.27.0 alongside stable.
 - SettingKit is experimental; full Swift equivalence and platform device verification are not claimed.
-- Version and tag remain unchanged pending acceptance.
+- Stable SDK analysis and tests passed at CI #241; formatting corrected for this release commit. Minimum Flutter 3.27.0 remains unverified: flutter_lints 6 requires Dart 3.8+. No pub.dev publication.
 
 ## 0.4.0 — 2026-09-27
 

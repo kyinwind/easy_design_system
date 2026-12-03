@@ -33,3 +33,6 @@ Swift 19192f2da5e28f6ece6e73a308a8d146dc206289；Flutter 0.4.0，未发布新版
 
 ## 收尾批次
 CI #240 analyze/test 全通过，仅 action callback 格式差异。按实际 diff 修复，加入 Flutter 3.27.0 独立 CI（依赖解析是否支持该版本尚待验证），逐行读失败隔离、重试及提交快照保护，整理 README/CHANGELOG 为统一发布说明。当前版本仍 0.4.0，本批 CI 尚未验证；最低 SDK 若依赖解析失败需明确调整兼容策略，不能直接宣称支持。SettingKit 保持 experimental。
+
+## 0.5.0 GitHub 源码发布
+用户明确仅发布 GitHub，不上传 pub.dev。CI #241 stable analyze/test 通过，按日志修正两个格式差异；最低 SDK job 因 flutter_lints 6 要求 Dart 3.8 而未完成依赖解析，实际最低版本尚未验证，本次不擅自调整 SDK 约束或依赖。SettingKit 保持 Experimental。版本号更新为 0.5.0，发布提交 CI 待验证。

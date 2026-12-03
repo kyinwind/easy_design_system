@@ -96,9 +96,12 @@ class EdsSettingSession extends ChangeNotifier
 
   bool _hasUnreadableDependency(String id) {
     final refs = _item(id).visibility?.condition.references;
-    return refs != null && _items.values.any((item) =>
-        _unreadable.contains(item.id) && refs.contains(item.source.address));
+    return refs != null &&
+        _items.values.any((item) =>
+            _unreadable.contains(item.id) &&
+            refs.contains(item.source.address));
   }
+
   final _drafts = <String, Object?>{};
   final _addressIds = <EdsSettingAddress, String>{};
   bool _busy = false;

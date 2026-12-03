@@ -1248,3 +1248,7 @@ Import separately: `package:easy_design_system/eds_setting_kit.dart`.
 Hosts own session disposal, persistence and navigation. In-memory storage is for previews; durable stores must implement the documented failure-atomic write contract. Async sessions support stored sources only, require explicit loading, and reject concurrent edits while busy. Unreadable rows are isolated and retryable; writes are blocked until a complete validation snapshot is available. Migrations require atomic batch storage and explicit invocation. Cross-process atomicity is not guaranteed.
 
 SettingKit remains experimental. Native platform features, full Swift hook parity, continuous optimistic queues and device verification are deferred. See [acceptance report](docs/20261204_Swift_Flutter同步验收报告.md).
+
+### 0.5.0 compatibility note
+
+GitHub source release. Stable Flutter analysis and tests passed at CI #241 before final formatting corrections. The declared Flutter 3.27.0 / Dart 3.6 minimum is not verified: development dependency flutter_lints 6 requires Dart 3.8 or newer. Do not assume support for the declared minimum; platform device validation is pending.
