@@ -219,28 +219,28 @@ class EdsColorStyle {
     light: EdsToneSet(
         foreground: 30, surface: 92, strong: 45, border: 50, onStrong: 100),
     dark: EdsToneSet(
-        foreground: 90, surface: 16, strong: 60, border: 65, onStrong: 5),
+        foreground: 80, surface: 25, strong: 60, border: 55, onStrong: 10),
     strongInteraction: EdsInteractionToneStyle(
         lightBase: 45,
         darkBase: 60,
-        lightHoveredDelta: -6,
-        darkHoveredDelta: 6,
-        lightPressedDelta: -12,
-        darkPressedDelta: 12),
+        lightHoveredDelta: -5,
+        darkHoveredDelta: 5,
+        lightPressedDelta: -10,
+        darkPressedDelta: 10),
     softInteraction: EdsInteractionToneStyle(
         lightBase: 92,
-        darkBase: 16,
+        darkBase: 25,
         lightHoveredDelta: -4,
-        darkHoveredDelta: 5,
+        darkHoveredDelta: 4,
         lightPressedDelta: -8,
-        darkPressedDelta: 10),
+        darkPressedDelta: 8),
     mediumInteraction: EdsInteractionToneStyle(
         lightBase: 80,
-        darkBase: 30,
+        darkBase: 40,
         lightHoveredDelta: -4,
         darkHoveredDelta: 3,
         lightPressedDelta: -7,
-        darkPressedDelta: 5),
+        darkPressedDelta: 6),
     contentColors: EdsContentColorOverrides(
       light: <EdsContentColorRole, Color>{
         EdsContentColorRole.foregroundPrimary: Color(0xFF0B0B0D),
@@ -257,9 +257,9 @@ class EdsColorStyle {
     id: 'elegant',
     name: 'EDS Elegant',
     light: EdsToneSet(
-        foreground: 42, surface: 97, strong: 60, border: 65, onStrong: 5),
+        foreground: 40, surface: 97, strong: 60, border: 65, onStrong: 10),
     dark: EdsToneSet(
-        foreground: 78, surface: 24, strong: 80, border: 55, onStrong: 10),
+        foreground: 88, surface: 18, strong: 80, border: 65, onStrong: 10),
     strongInteraction: EdsInteractionToneStyle(
         lightBase: 60,
         darkBase: 80,
@@ -269,18 +269,18 @@ class EdsColorStyle {
         darkPressedDelta: 8),
     softInteraction: EdsInteractionToneStyle(
         lightBase: 97,
-        darkBase: 24,
+        darkBase: 18,
         lightHoveredDelta: -2,
         darkHoveredDelta: 3,
-        lightPressedDelta: -5,
+        lightPressedDelta: -4,
         darkPressedDelta: 6),
     mediumInteraction: EdsInteractionToneStyle(
-        lightBase: 90,
-        darkBase: 40,
+        lightBase: 88,
+        darkBase: 32,
         lightHoveredDelta: -2,
         darkHoveredDelta: 2,
         lightPressedDelta: -4,
-        darkPressedDelta: 3),
+        darkPressedDelta: 4),
     contentColors: EdsContentColorOverrides(
       light: <EdsContentColorRole, Color>{
         EdsContentColorRole.foregroundPrimary: Color(0xFF242124),

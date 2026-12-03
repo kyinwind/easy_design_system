@@ -10,6 +10,42 @@ EdsThemeData decodeFixture(String name) {
 }
 
 void main() {
+  testWidgets('font tokens and text scaling reach rendered paragraphs',
+      (tester) async {
+    const typography = EdsTypographyTokens(
+      sectionTitleSize: 22,
+      sectionTitleWeight: 'bold',
+      fontFamily: 'TestFamily',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(1.5),
+              ),
+              child: const Text('Heading').edsFont(
+                EdsFontRole.sectionTitle,
+                tokens: typography,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final richText = tester.widget<RichText>(
+      find.descendant(
+        of: find.text('Heading'),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(richText.text.style?.fontSize, 22);
+    expect(richText.text.style?.fontWeight, FontWeight.bold);
+    expect(richText.text.style?.fontFamily, 'TestFamily');
+    expect(richText.textScaler.scale(22), 33);
+  });
+
   test('partial JSON falls back to token and seed defaults', () {
     final theme = decodeThemeJson('''
     {

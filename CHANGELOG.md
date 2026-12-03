@@ -2,12 +2,15 @@
 
 ## Unreleased
 
-### Swift parity — Phase 1 (partial)
+### Swift parity — Phase 1
 
 - Add `EdsButtonRole.dangerSoft` (soft + danger); exhaustive host switches over the role enum need a new case.
 - Align `normal` with Swift: medium + neutral, with independent medium/soft neutral surfaces in light/dark and rest/hover/pressed states. Existing explicit soft + neutral calls remain the lighter alternative.
 - Preserve the existing general-purpose neutral resolver and Flutter-specific button interactions, including the current semantic outline border recipe.
 - Correct the Catalog secondary-role equivalence example; add role and neutral-state regression tests.
+- Align Vivid and Elegant built-in color style parameters and bundled JSON with Swift 0.6.3; default theme and style already match.
+- Add typography render regression coverage for custom size, weight, family and system text scaling.
+- Keep analyzer warnings/errors fatal, but allow informational diagnostics on newer Flutter SDKs to preserve legacy Material import compatibility.
 
 ### Theme / Color Style
 

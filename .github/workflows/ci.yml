@@ -16,5 +16,6 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: dart format --set-exit-if-changed .
-      - run: flutter analyze
+      # Keep errors and warnings fatal; newer SDKs report legacy Material imports as info.
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
