@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Swift parity — Phase 8.2 (experimental)
+
+- Add typed setting control descriptors and EdsSettingPageView with EDS controls, adaptive rows, reset and commit bars, and operation error feedback.
+- Add interactive SettingKit Catalog example and renderer tests.
+- Apply Phase 8.1 formatter diff and remove unused import.
+
 ### Swift parity — Phase 8.1 (experimental)
 
 - Add optional SettingKit entry point with typed declarations, synchronous sources/store and session draft/commit/validation/conflict handling.

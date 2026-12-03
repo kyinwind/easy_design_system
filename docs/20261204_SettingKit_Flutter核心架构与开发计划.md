@@ -20,3 +20,6 @@
 
 ## 验证
 即时/暂存隔离、单次通知、校验失败、重置/撤销、外部冲突、顺序写补偿及补偿失败、声明非法、读取来源。后续补齐 page scope、computed、atomic batch failure 和异常诊断。
+
+## 8.2 实施记录
+CI #232 全部测试通过，analyze 一个 unused import，format 四个文件；本批按日志修复。新增 typed control 与 PageView，复用 EDS 控件、plain/carded、窄屏堆叠、即时/暂存提交、逐项 reset、页面级错误提示与 onError、回滚失败恢复入口。宿主提供滚动和 session 生命周期。数值类型不隐式转为 double 存储。当前文本逐次 onChanged，错误后重建文本控件；冲突解决 UI、逐行读失败、条件联动、搜索、注册表及异步仍未实现。未运行本批 CI。

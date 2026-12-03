@@ -1,3 +1,4 @@
+import 'eds_setting_control.dart';
 import 'eds_setting_source.dart';
 import 'eds_setting_value.dart';
 
@@ -52,13 +53,14 @@ typedef EdsSettingValidator = List<EdsSettingIssue> Function(
   EdsSettingDraftReading draft,
 );
 
-/// A typed setting declaration. UI controls will be added in Phase 8.2.
+/// A typed setting declaration with optional presentation metadata.
 class EdsSettingItem<T extends Object> {
   const EdsSettingItem({
     required this.id,
     required this.title,
     required this.source,
     this.subtitle,
+    this.control,
     this.isDisabled = false,
     this.validator,
   });
@@ -67,6 +69,7 @@ class EdsSettingItem<T extends Object> {
   final String title;
   final String? subtitle;
   final EdsSettingSource<T> source;
+  final EdsSettingControl<T>? control;
   final bool isDisabled;
   final EdsSettingValidator? validator;
 }
@@ -135,6 +138,11 @@ class EdsSettingPage {
       for (final item in section.items) {
         if (item.id.trim().isEmpty || !itemIds.add(item.id)) {
           throw ArgumentError('Invalid or duplicate item ID');
+        }
+        final defaultValue = item.source.defaultValue;
+        if (defaultValue != null &&
+            item.control?.acceptsType(defaultValue) == false) {
+          throw ArgumentError('Control/source type mismatch: ${item.id}');
         }
         if (!addresses.add(item.source.address)) {
           throw ArgumentError('Duplicate address: ${item.source.address}');

@@ -1239,3 +1239,5 @@ Dispose host-owned controllers when the host is disposed. The editor uses Flutte
 ### SettingKit (experimental core)
 
 Import `package:easy_design_system/eds_setting_kit.dart` separately. The synchronous core supports typed settings, immediate and staged sections, validation, reset/revert/apply and conflict handling. Use EdsInMemoryStore for previews and implement EdsSettingStore for durable persistence. The renderer and async extensions are not yet implemented. See the SettingKit design document in docs/.
+
+SettingKit preview renderer: declare a typed `control` on each item (EdsSettingToggle, EdsSettingTextField, EdsSettingNumber, EdsSettingChoice or EdsSettingDisplay) and mount `EdsSettingPageView(session: session)` inside a host scroll view. The host owns session disposal and persistence. Text edits are sent on change; staged sections and pages display Apply/Revert. Errors are shown without discarding drafts; the host can receive the original exception through onError. Conflict resolution UI and conditional/custom controls remain pending.

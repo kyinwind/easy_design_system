@@ -50,8 +50,7 @@ class EdsSettingKey<T extends Object> {
   final EdsSettingAddress address;
   final T defaultValue;
 
-  bool accepts(Object value) =>
-      value is T && edsValidSettingValue(value);
+  bool accepts(Object value) => value is T && edsValidSettingValue(value);
 
   EdsSettingRead<T> decode(Object? raw) {
     if (raw == null) {

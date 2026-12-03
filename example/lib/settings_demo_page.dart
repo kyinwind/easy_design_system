@@ -1,4 +1,5 @@
 import 'package:easy_design_system/easy_design_system.dart';
+import 'package:easy_design_system/eds_setting_kit.dart';
 import 'package:flutter/material.dart';
 
 class SettingsDemoPage extends StatelessWidget {
@@ -13,6 +14,7 @@ class SettingsDemoPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const _SettingKitDemo(),
           EdsPageSection(
             '账户',
             subtitle: 'Pro 订阅有效',
@@ -87,4 +89,89 @@ class SettingsDemoPage extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SettingKitDemo extends StatefulWidget {
+  const _SettingKitDemo();
+
+  @override
+  State<_SettingKitDemo> createState() => _SettingKitDemoState();
+}
+
+class _SettingKitDemoState extends State<_SettingKitDemo> {
+  late final EdsSettingSession _session;
+
+  @override
+  void initState() {
+    super.initState();
+    final sync = EdsSettingKey<bool>('sync', defaultValue: false);
+    final pause = EdsSettingKey<int>('pause', defaultValue: 300);
+    final name = EdsSettingKey<String>('name', defaultValue: '示例');
+    final theme = EdsSettingKey<String>('theme', defaultValue: 'system');
+    _session = EdsSettingSession(
+      store: EdsInMemoryStore(),
+      page: EdsSettingPage(
+        id: 'demo',
+        title: 'SettingKit',
+        subtitle: '配置驱动设置页 · 内存存储示例',
+        sections: [
+          EdsSettingSection(
+            id: 'general',
+            header: '即时提交',
+            items: [
+              EdsSettingItem(
+                id: 'sync',
+                title: '自动同步',
+                source: EdsStoredSetting(sync),
+                control: const EdsSettingToggle(),
+              ),
+            ],
+          ),
+          EdsSettingSection(
+            id: 'editor',
+            header: '暂存提交',
+            commit: EdsCommitPolicy.stagedSection,
+            items: [
+              EdsSettingItem(
+                id: 'name',
+                title: '显示名称',
+                source: EdsStoredSetting(name),
+                control: const EdsSettingTextField(),
+              ),
+              EdsSettingItem(
+                id: 'pause',
+                title: '语音停顿',
+                source: EdsStoredSetting(pause),
+                control: EdsSettingNumber<int>(
+                  min: 100,
+                  max: 500,
+                  step: 10,
+                  suffix: 'ms',
+                ),
+              ),
+              EdsSettingItem(
+                id: 'theme',
+                title: '主题',
+                source: EdsStoredSetting(theme),
+                control: EdsSettingChoice<String>(const [
+                  EdsSettingOption('system', '跟随系统'),
+                  EdsSettingOption('light', '浅色'),
+                  EdsSettingOption('dark', '深色'),
+                ]),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _session.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => EdsSettingPageView(session: _session);
 }

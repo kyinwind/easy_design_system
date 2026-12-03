@@ -72,8 +72,7 @@ class EdsComputedSetting<T extends Object> extends EdsSettingSource<T> {
   final T? defaultValue;
 
   @override
-  bool accepts(Object value) =>
-      value is T && edsValidSettingValue(value);
+  bool accepts(Object value) => value is T && edsValidSettingValue(value);
 
   @override
   Object readRaw(EdsSettingStore store) => read();

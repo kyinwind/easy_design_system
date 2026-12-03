@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 import '../model/eds_setting_declaration.dart';
-import '../model/eds_setting_source.dart';
 import '../model/eds_setting_value.dart';
 import '../store/eds_setting_store.dart';
 
@@ -102,7 +101,8 @@ class EdsSettingSession extends ChangeNotifier {
     return item.source.decode(_effectiveRaw(item.id)).value;
   }
 
-  Object valueFor(String id) => _item(id).source.decode(_effectiveRaw(id)).value;
+  Object valueFor(String id) =>
+      _item(id).source.decode(_effectiveRaw(id)).value;
 
   EdsSettingValueOrigin originFor(String id) =>
       _item(id).source.decode(_effectiveRaw(id)).origin;
@@ -284,8 +284,7 @@ class EdsSettingSession extends ChangeNotifier {
     source.decode(latest);
     _raw[id] = latest;
     if (resolution == EdsSettingConflictResolution.loadLatest ||
-        (_drafts.containsKey(id) &&
-            edsSameSettingValue(_drafts[id], latest))) {
+        (_drafts.containsKey(id) && edsSameSettingValue(_drafts[id], latest))) {
       _drafts.remove(id);
     }
     notifyListeners();

@@ -60,8 +60,7 @@ void main() {
           items: [font, title],
           commit: EdsCommitPolicy.stagedSection,
           validator: (draft) => [
-            if (draft.value(size) < 10)
-              const EdsSettingIssue('Font too small'),
+            if (draft.value(size) < 10) const EdsSettingIssue('Font too small'),
           ],
         ),
       ],
@@ -100,7 +99,8 @@ void main() {
     final session = EdsSettingSession(page: page, store: store);
     addTearDown(session.dispose);
     session.setValue(font, 5);
-    expect(() => session.apply(target), throwsA(isA<EdsSettingValidationFailure>()));
+    expect(() => session.apply(target),
+        throwsA(isA<EdsSettingValidationFailure>()));
     expect(store.read(size).value, 20);
     expect(session.value(font), 5);
     session.revert(target);
@@ -157,7 +157,9 @@ void main() {
     expect(
       () => EdsSettingPage(
         id: 'bad',
-        sections: [EdsSettingSection(id: 's', items: [font, font])],
+        sections: [
+          EdsSettingSection(id: 's', items: [font, font])
+        ],
       ),
       throwsArgumentError,
     );
@@ -174,7 +176,9 @@ void main() {
       () => EdsSettingPage(
         id: 'bad',
         commit: EdsCommitPolicy.stagedPage,
-        sections: [EdsSettingSection(id: 's', items: [computed])],
+        sections: [
+          EdsSettingSection(id: 's', items: [computed])
+        ],
       ),
       throwsArgumentError,
     );
