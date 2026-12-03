@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Swift parity — Phase 1 (partial)
+
+- Add `EdsButtonRole.dangerSoft` (soft + danger); exhaustive host switches over the role enum need a new case.
+- Align `normal` with Swift: medium + neutral, with independent medium/soft neutral surfaces in light/dark and rest/hover/pressed states. Existing explicit soft + neutral calls remain the lighter alternative.
+- Preserve the existing general-purpose neutral resolver and Flutter-specific button interactions, including the current semantic outline border recipe.
+- Correct the Catalog secondary-role equivalence example; add role and neutral-state regression tests.
+
 ### Theme / Color Style
 
 - 新增 JSON 驱动的 `EdsColorStyle`，同一组 Seed 可选择默认、浓烈、淡雅或调用方自定义风格。

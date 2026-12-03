@@ -85,11 +85,14 @@ enum EdsButtonRole {
   /// Filled danger. Equivalent to `filled + danger + regular`.
   danger,
 
+  /// Soft danger. Equivalent to `soft + danger + regular`.
+  dangerSoft,
+
   /// Completed (filled green + checkmark icon). Equivalent to
   /// `filled + success + regular`.
   done,
 
-  /// Soft neutral. Equivalent to `soft + neutral + regular`.
+  /// Medium neutral. Equivalent to `medium + neutral + regular`.
   normal,
 }
 
@@ -118,13 +121,18 @@ extension EdsButtonRoleX on EdsButtonRole {
           tone: EdsButtonTone.danger,
           size: EdsButtonSize.regular,
         ),
+      EdsButtonRole.dangerSoft => const EdsButtonAppearance(
+          emphasis: EdsButtonEmphasis.soft,
+          tone: EdsButtonTone.danger,
+          size: EdsButtonSize.regular,
+        ),
       EdsButtonRole.done => const EdsButtonAppearance(
           emphasis: EdsButtonEmphasis.filled,
           tone: EdsButtonTone.success,
           size: EdsButtonSize.regular,
         ),
       EdsButtonRole.normal => const EdsButtonAppearance(
-          emphasis: EdsButtonEmphasis.soft,
+          emphasis: EdsButtonEmphasis.medium,
           tone: EdsButtonTone.neutral,
           size: EdsButtonSize.regular,
         ),
@@ -139,6 +147,7 @@ extension EdsButtonRoleX on EdsButtonRole {
       EdsButtonRole.secondary ||
       EdsButtonRole.soft ||
       EdsButtonRole.danger ||
+      EdsButtonRole.dangerSoft ||
       EdsButtonRole.normal =>
         null,
     };
@@ -222,13 +231,16 @@ class EdsButtonAppearance {
           );
           borderColor = null;
         case EdsButtonEmphasis.medium:
+          background = EdsInteractionResolver.neutralMediumSurface(
+            brightness: brightness,
+            state: state,
+          );
+          borderColor = null;
         case EdsButtonEmphasis.soft:
-          background = state == EdsInteractionState.rest
-              ? scheme.surfaceSunken
-              : EdsInteractionResolver.neutralSurface(
-                  brightness: brightness,
-                  state: state,
-                );
+          background = EdsInteractionResolver.neutralSoftSurface(
+            brightness: brightness,
+            state: state,
+          );
           borderColor = null;
         case EdsButtonEmphasis.outline:
           background = state == EdsInteractionState.rest

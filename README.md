@@ -1140,7 +1140,8 @@ flutter test
 | `configure(jsonResource:)` | `configureJsonAsset(path)` | Dart 无重载，资产路径全名 |
 | `Color(hexRGB:)` | `EdsColorHex.parseRgb` | 另有 `parseArgb` / `parseRgba` |
 | `EDSButton.Role.primary` | `EdsButtonRole.primary` | 枚举置于顶层 |
-| `EDSButton.Role.normal` | `EdsButtonRole.normal` | 0.4.1 新增：灰底次级 |
+| `EDSButton.Role.normal` | `EdsButtonRole.normal` | medium + neutral：常规灰底 |
+| `EDSButton.Role.dangerSoft` | `EdsButtonRole.dangerSoft` | soft + danger：轻量危险操作 |
 | `EDSButton(_:emphasis:tone:size:)` | `EdsButton.styled(...)` | 命名构造器 |
 | `.easyDesign(_:theme:options:)` | `.easyDesignPreset(theme, ...)` | 避免扩展重名 |
 | `.easyDesignTheme(_:)` | `.easyDesignTheme(tokens)` / `.easyDesignThemePreset(preset)` / `EdsThemeScope(seeds: ...)` | scope-only 修饰器 |

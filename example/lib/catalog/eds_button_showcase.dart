@@ -111,7 +111,7 @@ class EdsButtonShowcase extends StatelessWidget {
     return _section(
       context,
       '预设入口 · Role',
-      '一个角色 = 一组固定的三维组合。老代码写法与行为完全不变。',
+      '一个角色 = 一组固定的三维组合。原有调用方式保留；normal 灰底层级已同步 Swift。',
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: tokens.spacing.sm,
@@ -124,6 +124,8 @@ class EdsButtonShowcase extends StatelessWidget {
               EdsButton('次要操作', role: EdsButtonRole.secondary, action: () {}),
               EdsButton('轻量操作', role: EdsButtonRole.soft, action: () {}),
               EdsButton('危险操作', role: EdsButtonRole.danger, action: () {}),
+              EdsButton('轻量危险', role: EdsButtonRole.dangerSoft, action: () {}),
+              EdsButton('常规灰底', role: EdsButtonRole.normal, action: () {}),
               EdsButton('已完成', role: EdsButtonRole.done, action: () {}),
               EdsButton('零参数默认', action: () {}),
             ],
@@ -297,7 +299,7 @@ class EdsButtonShowcase extends StatelessWidget {
             EdsButton('取消', role: EdsButtonRole.secondary, action: () {}),
             EdsButton.styled(
               '取消',
-              emphasis: EdsButtonEmphasis.outline,
+              emphasis: EdsButtonEmphasis.medium,
               tone: EdsButtonTone.brand,
               size: EdsButtonSize.regular,
               action: () {},

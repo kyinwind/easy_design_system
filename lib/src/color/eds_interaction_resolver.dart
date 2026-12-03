@@ -107,6 +107,38 @@ abstract final class EdsInteractionResolver {
     };
   }
 
+  /// Independent neutral emphasis levels, aligned with Swift EDS 0.6.3.
+  static Color neutralMediumSurface({
+    required Brightness brightness,
+    required EdsInteractionState state,
+  }) {
+    final dark = brightness == Brightness.dark;
+    return switch (state) {
+      EdsInteractionState.rest =>
+        dark ? const Color(0xFF44444A) : const Color(0xFFD7D7DA),
+      EdsInteractionState.hovered =>
+        dark ? const Color(0xFF4D4D54) : const Color(0xFFCECED2),
+      EdsInteractionState.pressed =>
+        dark ? const Color(0xFF57575F) : const Color(0xFFC4C4C9),
+    };
+  }
+
+  static Color neutralSoftSurface({
+    required Brightness brightness,
+    required EdsInteractionState state,
+  }) {
+    final dark = brightness == Brightness.dark;
+    return switch (state) {
+      EdsInteractionState.rest =>
+        dark ? const Color(0xFF303034) : const Color(0xFFF1F1F2),
+      EdsInteractionState.hovered =>
+        dark ? const Color(0xFF38383D) : const Color(0xFFEAEAEC),
+      EdsInteractionState.pressed =>
+        dark ? const Color(0xFF404046) : const Color(0xFFE1E1E4),
+    };
+  }
+
+  // Keep the existing general-purpose interaction surface for other widgets.
   static Color neutralSurface({
     required Brightness brightness,
     required EdsInteractionState state,

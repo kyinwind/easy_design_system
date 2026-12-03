@@ -1,4 +1,5 @@
 import 'package:easy_design_system/easy_design_system.dart';
+import 'package:easy_design_system/src/color/eds_interaction_resolver.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -48,11 +49,54 @@ void main() {
     expect(
       EdsButtonRole.normal.appearance,
       const EdsButtonAppearance(
-        emphasis: EdsButtonEmphasis.soft,
+        emphasis: EdsButtonEmphasis.medium,
         tone: EdsButtonTone.neutral,
         size: EdsButtonSize.regular,
       ),
     );
+  });
+
+  test('dangerSoft role resolves to soft danger', () {
+    expect(
+      EdsButtonRole.dangerSoft.appearance,
+      const EdsButtonAppearance(
+        emphasis: EdsButtonEmphasis.soft,
+        tone: EdsButtonTone.danger,
+      ),
+    );
+  });
+
+  test('neutral medium and soft remain distinct in every interaction state',
+      () {
+    const seeds = EdsColorSeeds();
+    for (final brightness in Brightness.values) {
+      final scheme = EdsColorScheme.resolve(
+        seeds: seeds,
+        brightness: brightness,
+      );
+      for (final state in EdsInteractionState.values) {
+        final medium = EdsButtonRole.normal.appearance.resolve(
+          tokens: const EdsDesignTokens(),
+          scheme: scheme,
+          seeds: seeds,
+          brightness: brightness,
+          state: state,
+        );
+        final soft = const EdsButtonAppearance(
+          emphasis: EdsButtonEmphasis.soft,
+          tone: EdsButtonTone.neutral,
+        ).resolve(
+          tokens: const EdsDesignTokens(),
+          scheme: scheme,
+          seeds: seeds,
+          brightness: brightness,
+          state: state,
+        );
+        expect(medium.background, isNot(soft.background));
+        expect(medium.foreground, scheme.foregroundPrimary);
+        expect(soft.foreground, scheme.foregroundPrimary);
+      }
+    }
   });
 
   test('default appearance matches the Swift defaults', () {
