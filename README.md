@@ -1235,3 +1235,7 @@ EdsTextEditor(controller: text, zoomController: zoom);
 ```
 
 Dispose host-owned controllers when the host is disposed. The editor uses Flutter TextField, supports read-only mode, custom font/insets, and focused Command/Ctrl +/-/0 shortcuts. Font changes preserve the editing value and defer display updates during composition. Native macOS FindBar, native view attachment and rich-text attribute modification are intentionally not part of this Flutter plain-text API; hosts can use their own editor with EdsFontZoomController.
+
+### SettingKit (experimental core)
+
+Import `package:easy_design_system/eds_setting_kit.dart` separately. The synchronous core supports typed settings, immediate and staged sections, validation, reset/revert/apply and conflict handling. Use EdsInMemoryStore for previews and implement EdsSettingStore for durable persistence. The renderer and async extensions are not yet implemented. See the SettingKit design document in docs/.

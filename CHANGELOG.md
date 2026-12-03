@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Swift parity — Phase 8.1 (experimental)
+
+- Add optional SettingKit entry point with typed declarations, synchronous sources/store and session draft/commit/validation/conflict handling.
+- Add in-memory atomic batch and sequential compensation tests; renderer and async extensions remain pending.
+
 ### Swift parity — Phase 7
 
 - Add EdsFontScale, EdsFontZoomController and zoomable plain-text EdsTextEditor with focused platform shortcuts and IME-aware font updates.

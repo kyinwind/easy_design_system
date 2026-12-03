@@ -1,0 +1,22 @@
+# SettingKit Flutter 专项设计与开发计划
+
+上游基线：Swift 19192f2da5e28f6ece6e73a308a8d146dc206289。普通 UI Phase 1–7 已通过 CI #231。
+
+## 分批
+- 8.1：独立入口、值/地址/来源、声明、同步 Store、Session、校验、草稿、提交/撤销/重置、冲突和补偿。
+- 8.2：控件声明、页面渲染、错误态、提交条及 Catalog。
+- 8.3：条件联动、搜索、自定义行、诊断。
+- 8.4：异步存储/动作、迁移、热更新、离页策略与验收。
+
+## 8.1 契约
+- Dart 泛型约束配合运行时类型检查，支持 bool/int/double/String；拒绝非有限 double。数值无损转换标记 repaired；其他不匹配回默认值，不自动写盘。与 Swift 的 bool/数字转换策略不同，暂不隐式互转。
+- 地址包含 store 域，存储路由由注入的 Store 自行处理；不强制插件。computed 只允许 immediate，宿主写入失败必须不修改系统状态。
+- 声明列表不可变，拒绝重复地址/ID、混用 page 和 section 暂存边界。
+- Session 同步初始化读取；读取失败直接抛出，后续增加逐行诊断。草稿中的 null 表示待移除。Reset 删除存储值，Revert 只清草稿，Apply 写入当前边界。
+- Apply 检查校验和外部 raw 基线。其他提交边界的未提交草稿不参与当前校验。冲突必须显式 keepDraft/loadLatest。
+- MemoryStore 原子批量写入；其他 store 默认逐项写入，单项失败必须无副作用，逆序补偿已成功项。补偿失败禁止继续修改并要求 reload。没有跨进程 CAS、数据库事务或跨 store 原子性保证。
+- 一次成功提交更新镜像后发出一次 ChangeNotifier 和 change set 回调。onCommitted 为提交后通知，不是可回滚副作用钩子；宿主回调不得抛错。后续补充 onWillChange/补偿登记。
+- 不包含 renderer、异步队列、secure storage、条件 DSL、迁移或热更新。当前 CI 未验证，不称完整移植。
+
+## 验证
+即时/暂存隔离、单次通知、校验失败、重置/撤销、外部冲突、顺序写补偿及补偿失败、声明非法、读取来源。后续补齐 page scope、computed、atomic batch failure 和异常诊断。

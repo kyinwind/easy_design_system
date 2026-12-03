@@ -1,0 +1,317 @@
+import 'package:flutter/foundation.dart';
+
+import '../model/eds_setting_declaration.dart';
+import '../model/eds_setting_source.dart';
+import '../model/eds_setting_value.dart';
+import '../store/eds_setting_store.dart';
+
+enum EdsSettingConflictResolution { keepDraft, loadLatest }
+
+class EdsSettingConflict implements Exception {
+  const EdsSettingConflict(this.address, this.baseline, this.current);
+
+  final EdsSettingAddress address;
+  final Object? baseline;
+  final Object? current;
+}
+
+class EdsSettingValidationFailure implements Exception {
+  EdsSettingValidationFailure(List<EdsSettingIssue> issues)
+      : issues = List.unmodifiable(issues);
+
+  final List<EdsSettingIssue> issues;
+}
+
+/// Failed compensation means the session cannot claim consistency.
+class EdsSettingApplyFailure implements Exception {
+  EdsSettingApplyFailure(this.cause, List<EdsSettingAddress> failedRollbacks)
+      : failedRollbacks = List.unmodifiable(failedRollbacks);
+
+  final Object cause;
+  final List<EdsSettingAddress> failedRollbacks;
+
+  bool get needsReconciliation => failedRollbacks.isNotEmpty;
+}
+
+class EdsSettingChange {
+  const EdsSettingChange(this.itemId, this.address, this.oldRaw, this.newRaw);
+
+  final String itemId;
+  final EdsSettingAddress address;
+  final Object? oldRaw;
+  final Object? newRaw;
+}
+
+class EdsSettingChangeSet {
+  EdsSettingChangeSet(this.target, List<EdsSettingChange> changes)
+      : changes = List.unmodifiable(changes);
+
+  final EdsCommitTarget? target;
+  final List<EdsSettingChange> changes;
+}
+
+/// Synchronous session; one notification per successful logical mutation.
+/// The caller owns and disposes it. No asynchronous or cross-process locking.
+class EdsSettingSession extends ChangeNotifier {
+  EdsSettingSession({
+    required this.page,
+    required this.store,
+    this.onCommitted,
+  }) {
+    for (final section in page.sections) {
+      for (final item in section.items) {
+        _items[item.id] = item;
+        _sections[item.id] = section;
+        _raw[item.id] = item.source.readRaw(store);
+        item.source.decode(_raw[item.id]);
+      }
+    }
+  }
+
+  final EdsSettingPage page;
+  final EdsSettingStore store;
+  final ValueChanged<EdsSettingChangeSet>? onCommitted;
+  final _items = <String, EdsSettingItem<Object>>{};
+  final _sections = <String, EdsSettingSection>{};
+  final _raw = <String, Object?>{};
+  final _drafts = <String, Object?>{};
+  bool _busy = false;
+  bool _needsReconciliation = false;
+
+  bool get needsReconciliation => _needsReconciliation;
+
+  bool get isDirty => _drafts.isNotEmpty;
+
+  Set<String> get dirtyItemIds => Set.unmodifiable(_drafts.keys);
+
+  EdsSettingItem<Object> _item(String id) =>
+      _items[id] ?? (throw ArgumentError('Unknown item: $id'));
+
+  EdsCommitTarget? targetFor(String id) {
+    _item(id);
+    return page.targetFor(_sections[id]!);
+  }
+
+  Object? _effectiveRaw(String id) =>
+      _drafts.containsKey(id) ? _drafts[id] : _raw[id];
+
+  T value<T extends Object>(EdsSettingItem<T> item) {
+    if (!identical(_item(item.id), item)) {
+      throw ArgumentError('Item is not part of this declaration');
+    }
+    return item.source.decode(_effectiveRaw(item.id)).value;
+  }
+
+  Object valueFor(String id) => _item(id).source.decode(_effectiveRaw(id)).value;
+
+  EdsSettingValueOrigin originFor(String id) =>
+      _item(id).source.decode(_effectiveRaw(id)).origin;
+
+  bool isDirtyFor(EdsCommitTarget target) =>
+      _drafts.keys.any((id) => targetFor(id) == target);
+
+  void _guard() {
+    if (_busy) throw StateError('Session mutation is already in progress');
+    if (_needsReconciliation) {
+      throw StateError('Reload required after failed rollback');
+    }
+  }
+
+  void setValue<T extends Object>(EdsSettingItem<T> item, T value) {
+    if (!identical(_item(item.id), item)) {
+      throw ArgumentError('Item is not part of this declaration');
+    }
+    setValueFor(item.id, value);
+  }
+
+  void setValueFor(String id, Object value) {
+    final item = _item(id);
+    if (!item.source.accepts(value)) throw ArgumentError('Invalid value');
+    _change(id, value);
+  }
+
+  /// Reset stored keys by removing them; computed values use their default.
+  void reset(String id) {
+    final source = _item(id).source;
+    if (source.address.isComputed && source.defaultValue == null) {
+      throw StateError('Computed source has no default');
+    }
+    _change(id, source.address.isComputed ? source.defaultValue : null);
+  }
+
+  void _change(String id, Object? raw) {
+    _guard();
+    final item = _item(id);
+    if (item.isDisabled) throw StateError('Setting is disabled');
+    if (edsSameSettingValue(_effectiveRaw(id), raw)) return;
+    final target = targetFor(id);
+    if (target == null) {
+      _commit({id: raw}, null);
+    } else {
+      if (edsSameSettingValue(_raw[id], raw)) {
+        _drafts.remove(id);
+      } else {
+        _drafts[id] = raw;
+      }
+      notifyListeners();
+    }
+  }
+
+  List<String> _idsFor(EdsCommitTarget target) =>
+      _items.keys.where((id) => targetFor(id) == target).toList();
+
+  void revert(EdsCommitTarget target) {
+    _guard();
+    final ids = _idsFor(target).where(_drafts.containsKey).toList();
+    if (ids.isEmpty) return;
+    for (final id in ids) {
+      _drafts.remove(id);
+    }
+    notifyListeners();
+  }
+
+  EdsSettingChangeSet apply(EdsCommitTarget target) {
+    _guard();
+    final proposed = <String, Object?>{
+      for (final id in _idsFor(target))
+        if (_drafts.containsKey(id)) id: _drafts[id],
+    };
+    return _commit(proposed, target);
+  }
+
+  List<EdsSettingIssue> _validate(Map<String, Object?> proposed) {
+    final values = <EdsSettingAddress, Object>{};
+    // Only the active commit boundary participates; other drafts stay local.
+    for (final entry in _items.entries) {
+      final id = entry.key;
+      final raw = proposed.containsKey(id) ? proposed[id] : _raw[id];
+      values[entry.value.source.address] = entry.value.source.decode(raw).value;
+    }
+    final reading = EdsSettingDraftReading(values);
+    final issues = <EdsSettingIssue>[];
+    final sections = <EdsSettingSection>{};
+    for (final id in proposed.keys) {
+      final item = _item(id);
+      issues.addAll(item.validator?.call(reading) ?? const []);
+      sections.add(_sections[id]!);
+    }
+    for (final section in sections) {
+      issues.addAll(section.validator?.call(reading) ?? const []);
+    }
+    issues.addAll(page.validator?.call(reading) ?? const []);
+    return issues;
+  }
+
+  EdsSettingChangeSet _commit(
+    Map<String, Object?> proposed,
+    EdsCommitTarget? target,
+  ) {
+    if (proposed.isEmpty) return EdsSettingChangeSet(target, const []);
+    _busy = true;
+    late EdsSettingChangeSet result;
+    try {
+      final issues = _validate(proposed);
+      if (issues.any((i) => i.severity == EdsSettingIssueSeverity.blocking)) {
+        throw EdsSettingValidationFailure(issues);
+      }
+      final changes = <EdsSettingChange>[];
+      for (final entry in proposed.entries) {
+        final source = _item(entry.key).source;
+        final latest = source.readRaw(store);
+        if (!edsSameSettingValue(latest, _raw[entry.key])) {
+          throw EdsSettingConflict(source.address, _raw[entry.key], latest);
+        }
+        changes.add(EdsSettingChange(
+          entry.key,
+          source.address,
+          latest,
+          entry.value,
+        ));
+      }
+      _persist(changes);
+      for (final entry in proposed.entries) {
+        _raw[entry.key] = entry.value;
+        _drafts.remove(entry.key);
+      }
+      result = EdsSettingChangeSet(target, changes);
+    } finally {
+      _busy = false;
+    }
+    notifyListeners();
+    onCommitted?.call(result);
+    return result;
+  }
+
+  void _persist(List<EdsSettingChange> changes) {
+    if (store.supportsAtomicBatch &&
+        changes.every((change) => !change.address.isComputed)) {
+      try {
+        store.commitBatch([
+          for (final change in changes)
+            EdsSettingWrite(change.address, change.newRaw),
+        ]);
+      } catch (error) {
+        throw EdsSettingApplyFailure(error, const []);
+      }
+      return;
+    }
+    final written = <EdsSettingChange>[];
+    try {
+      for (final change in changes) {
+        _item(change.itemId).source.writeRaw(store, change.newRaw);
+        written.add(change);
+      }
+    } catch (error) {
+      final failed = <EdsSettingAddress>[];
+      for (final change in written.reversed) {
+        try {
+          _item(change.itemId).source.writeRaw(store, change.oldRaw);
+        } catch (_) {
+          failed.add(change.address);
+        }
+      }
+      _needsReconciliation = failed.isNotEmpty;
+      if (_needsReconciliation) notifyListeners();
+      throw EdsSettingApplyFailure(error, failed);
+    }
+  }
+
+  /// Explicitly resolve an externally changed baseline.
+  void resolveConflict(String id, EdsSettingConflictResolution resolution) {
+    _guard();
+    final source = _item(id).source;
+    final latest = source.readRaw(store);
+    source.decode(latest);
+    _raw[id] = latest;
+    if (resolution == EdsSettingConflictResolution.loadLatest ||
+        (_drafts.containsKey(id) &&
+            edsSameSettingValue(_drafts[id], latest))) {
+      _drafts.remove(id);
+    }
+    notifyListeners();
+  }
+
+  /// Reload without silently discarding drafts. A dirty session must resolve
+  /// conflicts explicitly; reconciliation requires explicit discard consent.
+  void reload({bool discardDrafts = false}) {
+    if (_busy) throw StateError('Session is busy');
+    final next = <String, Object?>{};
+    for (final entry in _items.entries) {
+      final source = entry.value.source;
+      final raw = source.readRaw(store);
+      source.decode(raw);
+      if (!discardDrafts &&
+          _drafts.containsKey(entry.key) &&
+          !edsSameSettingValue(raw, _raw[entry.key])) {
+        throw EdsSettingConflict(source.address, _raw[entry.key], raw);
+      }
+      next[entry.key] = raw;
+    }
+    if (discardDrafts) _drafts.clear();
+    _raw
+      ..clear()
+      ..addAll(next);
+    _needsReconciliation = false;
+    notifyListeners();
+  }
+}
